@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP United — Sports Management</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ===== RESET & BASE ===== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'72 Brand','72','SAP 72',Arial,sans-serif; background:#f0f2f5; color:#1d2d3e; font-size:13px; line-height:1.4; }
+
+/* ===== TOPBAR — SAC dark shell ===== */
+.topbar {
+  position:sticky; top:0; z-index:200;
+  display:flex; align-items:center; justify-content:space-between;
+  background:#1b2b3a; padding:0 20px; height:44px;
+  box-shadow:0 1px 4px rgba(0,0,0,.35);
+}
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.logo-shield { cursor:pointer; flex-shrink:0; }
+.page-title { font-size:14px; font-weight:600; color:#fff; letter-spacing:.1px; }
+.page-subtitle { font-size:10px; color:rgba(255,255,255,.55); margin-top:1px; }
+.topbar-right { display:flex; gap:2px; }
+.icon-btn {
+  width:32px; height:32px; border:none; background:none; cursor:pointer;
+  color:rgba(255,255,255,.65); display:flex; align-items:center; justify-content:center;
+  border-radius:3px;
+}
+.icon-btn:hover { background:rgba(255,255,255,.12); color:#fff; }
+
+/* ===== PAGES ===== */
+.page { display:none; padding:18px 24px 32px; }
+.page.active { display:block; }
+
+/* ===== CARDS — SAC style ===== */
+.card {
+  background:#fff; border-radius:4px; padding:14px 16px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.06);
+  border:none;
+}
+.card-title { font-size:11px; font-weight:600; color:#54698d; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; }
+.sub-card { background:#f7f9fb; border-radius:3px; padding:10px 12px; border:1px solid #e8eaed; }
+
+/* ===== OVERVIEW CARD ===== */
+.overview-card {
+  background:#fff; border-radius:4px; padding:16px 20px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.06);
+  margin-bottom:16px;
+}
+
+/* ===== SECTION HEADER — SAC style ===== */
+.section-hdr {
+  font-size:10.5px; font-weight:600; color:#54698d;
+  text-transform:uppercase; letter-spacing:.7px;
+  margin:0 0 10px; padding-bottom:7px;
+  border-bottom:1px solid #e0e3e8;
+  display:flex; align-items:center; gap:6px;
+}
+
+/* ===== GRID ===== */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.g4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; }
+
+/* ===== FLEX HELPERS ===== */
+.flex { display:flex; }
+.flex-col { flex-direction:column; }
+.items-center { align-items:center; }
+.justify-between { justify-content:space-between; }
+.gap-4 { gap:4px; } .gap-8 { gap:8px; } .gap-12 { gap:12px; } .gap-16 { gap:16px; }
+.mb-8 { margin-bottom:8px; } .mb-12 { margin-bottom:12px; } .mb-16 { margin-bottom:16px; } .mb-20 { margin-bottom:20px; }
+.mt-8 { margin-top:8px; } .mt-12 { margin-top:12px; } .mt-16 { margin-top:16px; }
+
+/* ===== TYPOGRAPHY ===== */
+.text-blue { color:#0a6ed1; } .text-dark { color:#1a3461; } .text-muted { color:#6a6d70; }
+.text-green { color:#107e3e; } .text-red { color:#bb0000; } .text-orange { color:#e9730c; }
+.fw-600 { font-weight:600; } .fw-700 { font-weight:700; }
+.text-sm { font-size:11px; } .text-xs { font-size:10px; }
+
+/* ===== AVATAR ===== */
+.avatar {
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:700; color:#fff; flex-shrink:0;
+}
+.av-sm { width:32px; height:32px; font-size:12px; }
+.av-md { width:48px; height:48px; font-size:16px; }
+.av-lg { width:70px; height:70px; font-size:24px; }
+
+/* ===== KPI BOX ===== */
+.kpi-box { text-align:center; padding:10px 14px; }
+.kpi-label { font-size:11px; color:#6a6d70; margin-bottom:3px; }
+.kpi-value { font-size:22px; font-weight:700; color:#1a3461; }
+.kpi-unit { font-size:11px; color:#6a6d70; }
+
+/* ===== STANDINGS TABLE ===== */
+.standings-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+.standings-tbl th { font-weight:600; color:#6a6d70; padding:4px 5px; border-bottom:1px solid #e5e5e5; text-align:center; white-space:nowrap; }
+.standings-tbl th:first-child { text-align:left; }
+.standings-tbl td { padding:5px 5px; border-bottom:1px solid #f0f0f0; text-align:center; white-space:nowrap; }
+.standings-tbl td:first-child { text-align:left; }
+.standings-tbl .diff-neg { color:#bb0000; font-weight:600; }
+.standings-tbl .diff-pos { color:#107e3e; font-weight:600; }
+
+/* ===== PROGRESS BAR ===== */
+.prog-track { background:#e8f1fb; border-radius:3px; overflow:hidden; height:18px; flex:1; }
+.prog-fill { height:100%; background:#0a6ed1; border-radius:3px; display:flex; align-items:center; justify-content:flex-end; padding-right:4px; color:#fff; font-size:10px; font-weight:600; }
+.prog-fill-dark { background:#1a3461; }
+.prog-fill-light { background:#74b3f0; }
+
+/* ===== DUAL BAR (IMPECT) ===== */
+.dual-bar { display:flex; height:22px; border-radius:3px; overflow:hidden; gap:1px; align-items:stretch; }
+.db-left { background:#0a6ed1; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:600; }
+.db-right { background:#74b3f0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:600; }
+
+/* ===== PERCENTILE BAR ===== */
+.pct-row { display:flex; align-items:center; gap:8px; margin:3px 0; }
+.pct-track { flex:1; height:16px; background:#e8f1fb; border-radius:2px; overflow:hidden; }
+.pct-fill { height:100%; background:#0a6ed1; border-radius:2px; }
+.pct-num { width:26px; text-align:right; font-size:11px; font-weight:700; color:#32363a; }
+
+/* ===== DIAGNOSTIC BAR ===== */
+.diag-bar {
+  background:#1a3461; border-radius:4px; padding:5px 10px;
+  color:#fff; font-size:11px; font-weight:600;
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:4px;
+}
+.diag-dev { color:#ffa500; font-size:10px; }
+.diag-timeline { display:flex; gap:4px; align-items:center; margin:2px 0 8px; }
+.diag-dot { width:70px; height:12px; border-radius:2px; background:#c8d8ef; display:flex; align-items:center; justify-content:center; color:#1a3461; font-size:9px; font-weight:600; }
+.diag-dot.cur { background:#0a6ed1; color:#fff; }
+
+/* ===== SEASON TABS ===== */
+.season-tabs { display:flex; gap:0; border-bottom:2px solid #e5e5e5; margin-bottom:16px; }
+.stab { padding:8px 18px; font-size:13px; cursor:pointer; color:#6a6d70; border-bottom:3px solid transparent; margin-bottom:-2px; }
+.stab.active { color:#0a6ed1; border-bottom-color:#0a6ed1; font-weight:700; }
+
+/* ===== DATA TABLE ===== */
+.dtbl { width:100%; border-collapse:collapse; font-size:12px; }
+.dtbl th { background:#f8f8f8; padding:8px 10px; border-bottom:2px solid #e5e5e5; white-space:nowrap; color:#6a6d70; font-weight:600; text-align:left; }
+.dtbl td { padding:7px 10px; border-bottom:1px solid #f0f0f0; white-space:nowrap; }
+.dtbl tr:hover td { background:#fafafa; }
+.lnk { color:#0a6ed1; cursor:pointer; }
+.lnk:hover { text-decoration:underline; }
+
+/* ===== CONTRACT PAYMENTS TABLE ===== */
+.pay-wrap { overflow-x:auto; }
+.pay-tbl { border-collapse:collapse; min-width:1100px; font-size:12px; width:100%; }
+.pay-tbl th { background:#f8f8f8; padding:8px 14px; border-bottom:2px solid #e5e5e5; white-space:nowrap; color:#6a6d70; font-weight:600; text-align:right; }
+.pay-tbl th:first-child { text-align:left; }
+.pay-tbl td { padding:7px 14px; border-bottom:1px solid #f0f0f0; text-align:right; }
+.pay-tbl td:first-child { text-align:left; font-weight:500; color:#32363a; }
+.pay-tbl .totals { font-weight:700; background:#f0f4fb; }
+.pay-tbl .header-cell { background:#1a3461; color:#fff; border-radius:3px; padding:3px 8px; display:inline-block; cursor:pointer; font-weight:600; }
+
+/* ===== MATCH STAT BOXES ===== */
+.ms-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.ms-box { border:1px solid #e5e5e5; border-radius:6px; padding:8px 10px; text-align:center; }
+.ms-num { font-size:20px; font-weight:700; color:#1a3461; }
+.ms-lbl { font-size:10px; color:#6a6d70; }
+
+/* ===== NAV TILES — unified SAC style (home) ===== */
+.nav-tiles   { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; margin-bottom:16px; }
+.nav-tiles-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:16px; }
+.nav-tiles-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+
+/* ---- shared tile base ---- */
+.nav-tile, .nav-tile-analytics {
+  background:#fff;
+  border:1px solid #dde1e7;
+  border-left:3px solid transparent;
+  border-radius:4px;
+  padding:11px 13px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  height:72px;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+  text-decoration:none;
+  gap:8px;
+}
+.nav-tile:hover, .nav-tile-analytics:hover {
+  border-left-color:#0070f2;
+  box-shadow:0 2px 8px rgba(0,112,242,.12);
+  background:#f7f9fb;
+}
+.nt-left   { display:flex; flex-direction:column; justify-content:center; flex:1; min-width:0; }
+.nt-title  { font-weight:600; color:#1d2d3e; font-size:12px; line-height:1.3; }
+.nt-sub    { font-size:10px; color:#54698d; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nt-icon   { font-size:18px; flex-shrink:0; opacity:.7; line-height:1; }
+
+/* ---- Analytics Cloud tile accent ---- */
+.nav-tile-analytics { border-left-color:#0070f2; background:#f7faff; }
+.nav-tile-analytics:hover { background:#eef3fb; border-left-color:#005fcf; box-shadow:0 2px 8px rgba(0,112,242,.18); }
+.nt-analytics-title { font-weight:600; color:#1d2d3e; font-size:12px; line-height:1.3; }
+.nt-analytics-sub   { font-size:10px; color:#0070f2; margin-top:2px; }
+.nt-analytics-icon  { font-size:18px; flex-shrink:0; opacity:.8; line-height:1; }
+
+/* ===== HOME QUICK INSIGHTS ===== */
+.qi-wrap {
+  display:grid;
+  grid-template-columns:140px 220px 185px 210px 1fr;
+  gap:0;
+  align-items:start;
+}
+.qi-sep { border-right:1px solid #e5e5e5; padding:0 20px; }
+.qi-sep:last-child { border-right:none; }
+.qi-label { font-size:12px; font-weight:700; color:#1a3461; margin-bottom:8px; }
+
+/* ===== EXPIRING LIST ===== */
+.exp-list { list-style:none; }
+.exp-list li { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #f0f0f0; font-size:12px; }
+.exp-list li:last-child { border-bottom:none; }
+.exp-list .name { color:#0a6ed1; cursor:pointer; }
+.exp-list .date { color:#6a6d70; }
+
+/* ===== VALUE PLAYER BAR ===== */
+.vp-row { display:flex; align-items:center; gap:8px; margin-bottom:5px; font-size:12px; }
+.vp-name { width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#32363a; }
+.vp-bar-wrap { display:flex; align-items:center; gap:6px; flex:1; }
+.vp-bar { height:16px; background:#0a6ed1; border-radius:2px; min-width:20px; }
+.vp-val { font-size:11px; white-space:nowrap; color:#32363a; }
+.vp-change { font-size:10px; color:#107e3e; font-weight:600; }
+
+/* ===== BADGE ===== */
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; }
+.bdg-green { background:#e8f5e9; color:#107e3e; }
+.bdg-red { background:#fdeaea; color:#bb0000; }
+.bdg-yellow { background:#fff3cd; color:#856404; }
+.bdg-blue { background:#e8f1fb; color:#0a6ed1; }
+.bdg-gray { background:#f0f0f0; color:#6a6d70; }
+.bdg-dark { background:#1a3461; color:#fff; }
+
+/* ===== CHART CONTAINERS ===== */
+.chart-container { position:relative; }
+.ch-180 { height:180px; }
+.ch-220 { height:220px; }
+.ch-260 { height:260px; }
+.ch-300 { height:300px; }
+.ch-320 { height:320px; }
+.ch-400 { height:400px; }
+.ch-500 { height:500px; }
+
+/* ===== HEALTH ROW ===== */
+.health-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #f0f0f0; font-size:12px; }
+.health-row:last-child { border-bottom:none; }
+
+/* ===== COGNITIVE BOX ===== */
+.cog-box { border:1px solid #e5e5e5; border-radius:6px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.cog-label { font-size:12px; color:#32363a; }
+.cog-val { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:#fff; }
+.cog-green { background:#107e3e; }
+.cog-orange { background:#e9730c; }
+.cog-red { background:#bb0000; }
+
+/* ===== BIO MATURATION ===== */
+.bio-box { border:1px solid #e5e5e5; border-radius:6px; padding:8px 12px; margin-bottom:8px; }
+.bio-label { font-size:11px; color:#6a6d70; margin-bottom:2px; }
+.bio-val { font-size:16px; font-weight:700; color:#1a3461; }
+.bio-dev { font-size:11px; color:#107e3e; }
+.bio-pct { font-size:22px; font-weight:700; color:#0a6ed1; margin-top:4px; }
+
+/* ===== PRINT-LIKE DONUT ===== */
+.mini-donut { width:60px; height:60px; }
+
+/* ===== SCROLLABLE TABLE ===== */
+.scroll-tbl-wrap { overflow-x:auto; overflow-y:auto; max-height:300px; }
+
+/* ===== TOP BORDER CARD ===== */
+.card-blue-top { border-top:3px solid #0a6ed1; }
+
+/* ===== RANK CIRCLE ===== */
+.rank-circle {
+  width:22px; height:22px; border-radius:50%; background:#1a3461;
+  color:#fff; font-size:11px; font-weight:700; display:inline-flex;
+  align-items:center; justify-content:center; flex-shrink:0;
+}
+
+/* ===== PLAYER CARD (Top 3 goals) ===== */
+.player-card { text-align:center; }
+.player-card .num { font-size:22px; font-weight:700; color:#1a3461; }
+.player-card .lbl { font-size:11px; color:#6a6d70; }
+
+/* ===== SALARY COST BOXES ===== */
+.salary-row { display:flex; gap:4px; align-items:center; margin-bottom:3px; font-size:11px; }
+.sal-name { width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#0a6ed1; }
+.sal-val { width:50px; text-align:right; color:#32363a; }
+
+/* ===== SCOUT STATUS TABLE ===== */
+.scout-status li { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #f0f0f0; font-size:12px; }
+.scout-status li:last-child { border-bottom:none; }
+
+/* ext-link-badge — hidden in new design, kept for compat */
+.ext-link-badge { display:none; }
+
+/* ===== TRAINING OVERVIEW PAGE ===== */
+.kpi-strip { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+.kpi-card { background:#fff; border-radius:4px; padding:14px 16px; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.06); }
+.kpi-card-label { font-size:10px; color:#54698d; font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
+.kpi-card-value { font-size:28px; font-weight:700; color:#1d2d3e; line-height:1.1; display:flex; align-items:baseline; gap:4px; }
+.kpi-card-unit { font-size:12px; color:#54698d; font-weight:400; }
+.kpi-card-trend { font-size:10px; margin-top:5px; display:flex; align-items:center; gap:3px; }
+.kpi-trend-up { color:#107e3e; } .kpi-trend-dn { color:#bb0000; } .kpi-trend-nt { color:#54698d; }
+.kpi-card-bar { height:3px; background:#e8eaed; border-radius:2px; margin-top:8px; overflow:hidden; }
+.kpi-card-bar-fill { height:100%; border-radius:2px; background:#0070f2; }
+
+.training-layout { display:grid; grid-template-columns:1fr 300px; gap:14px; margin-bottom:16px; align-items:start; }
+.training-main { display:flex; flex-direction:column; gap:14px; }
+
+/* Joule Training Panel */
+.tj-panel { background:#fff; border-radius:4px; box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.06); display:flex; flex-direction:column; position:sticky; top:60px; max-height:calc(100vh - 80px); }
+.tj-header { background:linear-gradient(135deg,#A100C2 0%,#5D36FF 100%); padding:14px 16px; border-radius:4px 4px 0 0; flex-shrink:0; }
+.tj-header-row { display:flex; align-items:center; gap:8px; }
+.tj-logo { width:28px; height:28px; background:rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tj-title-text { font-size:13px; font-weight:700; color:#fff; }
+.tj-title-sub { font-size:10px; color:rgba(255,255,255,.7); margin-top:1px; }
+.tj-chips { display:flex; gap:5px; flex-wrap:wrap; margin-top:10px; }
+.tj-chip { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:4px 10px; font-size:10px; cursor:pointer; transition:background .15s; white-space:nowrap; }
+.tj-chip:hover { background:rgba(255,255,255,.3); }
+.tj-msgs { flex:1; padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; min-height:200px; max-height:420px; }
+.tj-msg { display:flex; gap:8px; align-items:flex-start; }
+.tj-msg.tj-user { flex-direction:row-reverse; }
+.tj-bubble { max-width:88%; padding:9px 12px; border-radius:10px; font-size:12px; line-height:1.5; }
+.tj-bubble.tj-ai { background:#f0f4fb; color:#1d2d3e; border-radius:3px 10px 10px 10px; }
+.tj-bubble.tj-user { background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff; border-radius:10px 3px 10px 10px; }
+.tj-av { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0; }
+.tj-av-ai { background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff; }
+.tj-av-user { background:#1b2b3a; color:#fff; }
+.tj-input-wrap { border-top:1px solid #e8eaed; padding:10px 12px; display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.tj-input { flex:1; border:1px solid #dde1e7; border-radius:16px; padding:7px 12px; font-size:12px; outline:none; color:#1d2d3e; }
+.tj-input:focus { border-color:#A100C2; }
+.tj-send { width:30px; height:30px; border-radius:50%; border:none; background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tj-typing-row { display:flex; gap:4px; align-items:center; padding:4px 2px; }
+.tj-dot { width:6px; height:6px; border-radius:50%; background:#A100C2; animation:jdot 1.2s infinite; }
+.tj-dot:nth-child(2){animation-delay:.2s;} .tj-dot:nth-child(3){animation-delay:.4s;}
+.tj-pill { display:inline-block; padding:1px 7px; border-radius:3px; font-size:10px; font-weight:600; }
+.tj-pill-blue { background:#e8f1fb; color:#0070f2; }
+.tj-pill-red { background:#fdeaea; color:#bb0000; }
+.tj-pill-green { background:#e8f5e9; color:#107e3e; }
+.tj-pill-orange { background:#fff3cd; color:#856404; }
+.tj-pill-purple { background:#f3e5f5; color:#A100C2; }
+
+/* Load badges */
+.load-badge { display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; font-weight:700; }
+.load-high { background:#fdeaea; color:#bb0000; }
+.load-med { background:#fff3cd; color:#856404; }
+.load-low { background:#e8f5e9; color:#107e3e; }
+.load-opt { background:#e8f1fb; color:#0070f2; }
+
+/* Session log table */
+.session-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+.session-tbl th { font-size:10px; color:#54698d; font-weight:600; text-transform:uppercase; letter-spacing:.4px; padding:6px 10px; border-bottom:2px solid #e0e3e8; text-align:left; white-space:nowrap; }
+.session-tbl td { padding:7px 10px; border-bottom:1px solid #f0f2f4; vertical-align:middle; }
+.session-tbl tr:hover td { background:#f7f9fb; }
+.st-pill { display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; font-weight:600; }
+.st-at { background:#e8f1fb; color:#0070f2; }
+.st-ta { background:#f0e6fa; color:#8e24aa; }
+.st-te { background:#e8f5e9; color:#107e3e; }
+.st-rec { background:#fff3cd; color:#856404; }
+.st-match { background:#fdeaea; color:#bb0000; }
+.load-bar-wrap { display:flex; align-items:center; gap:6px; }
+.load-bar { height:6px; border-radius:3px; flex:1; background:#e8eaed; overflow:hidden; }
+.load-bar-fill { height:100%; border-radius:3px; }
+
+/* Attendance table */
+.attend-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+.attend-tbl th { font-size:10px; color:#54698d; font-weight:600; text-transform:uppercase; letter-spacing:.4px; padding:5px 8px; border-bottom:2px solid #e0e3e8; text-align:left; }
+.attend-tbl td { padding:6px 8px; border-bottom:1px solid #f0f2f4; }
+.attend-tbl tr:hover td { background:#f7f9fb; }
+.attend-mini { height:5px; background:#e8eaed; border-radius:3px; overflow:hidden; margin-top:3px; }
+.attend-mini-fill { height:100%; border-radius:3px; }
+.avail-dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0; }
+.avail-green { background:#107e3e; }
+.avail-orange { background:#e9730c; }
+.avail-red { background:#bb0000; }
+
+/* Week selector tabs */
+.week-tabs { display:flex; gap:0; border-bottom:1px solid #e0e3e8; margin-bottom:14px; }
+.week-tab { padding:7px 16px; font-size:12px; cursor:pointer; color:#54698d; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s; }
+.week-tab.active { color:#0070f2; border-bottom-color:#0070f2; font-weight:600; }
+.week-tab:hover { color:#0070f2; }
+
+/* ===== JOULE PAGE ===== */
+.joule-header {
+  background:linear-gradient(135deg,#A100C2 0%,#7B00E0 40%,#5D36FF 100%);
+  border-radius:12px; padding:24px; margin-bottom:20px; color:#fff;
+}
+.joule-logo {
+  display:flex; align-items:center; gap:12px; margin-bottom:16px;
+}
+.joule-logo-icon {
+  width:44px; height:44px; background:rgba(255,255,255,.18); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.joule-logo-text { font-size:22px; font-weight:700; letter-spacing:.5px; }
+.joule-logo-sub { font-size:12px; color:rgba(255,255,255,.75); margin-top:1px; }
+.joule-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.joule-chip {
+  background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.3);
+  border-radius:20px; padding:6px 14px; font-size:12px; cursor:pointer;
+  transition:background .15s;
+}
+.joule-chip:hover { background:rgba(255,255,255,.3); }
+
+.joule-layout { display:grid; grid-template-columns:1fr 320px; gap:16px; }
+.joule-chat { background:#fff; border-radius:8px; border:1px solid #e5e5e5; display:flex; flex-direction:column; min-height:600px; overflow:hidden; }
+.joule-chat-msgs { flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.joule-msg { display:flex; gap:10px; align-items:flex-start; }
+.joule-msg.user { flex-direction:row-reverse; }
+.joule-bubble {
+  max-width:75%; padding:12px 16px; border-radius:12px; font-size:13px; line-height:1.5;
+}
+.joule-bubble.assistant { background:#f0f4fb; color:#32363a; border-radius:4px 12px 12px 12px; }
+.joule-bubble.user { background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff; border-radius:12px 4px 12px 12px; }
+.joule-avatar {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700;
+}
+.joule-av-ai { background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff; }
+.joule-av-user { background:#1a3461; color:#fff; }
+.joule-typing { display:flex; gap:4px; align-items:center; padding:8px 0; }
+.joule-dot { width:7px; height:7px; border-radius:50%; background:#A100C2; animation:jdot 1.2s infinite; }
+.joule-dot:nth-child(2) { animation-delay:.2s; }
+.joule-dot:nth-child(3) { animation-delay:.4s; }
+@keyframes jdot { 0%,80%,100%{opacity:.2;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+.joule-input-wrap {
+  border-top:1px solid #e5e5e5; padding:14px 16px;
+  display:flex; align-items:center; gap:10px;
+}
+.joule-input {
+  flex:1; border:1.5px solid #d9d9d9; border-radius:24px; padding:9px 16px;
+  font-size:13px; outline:none; color:#32363a;
+  transition:border-color .15s;
+}
+.joule-input:focus { border-color:#A100C2; }
+.joule-send {
+  width:38px; height:38px; border-radius:50%; border:none; cursor:pointer;
+  background:linear-gradient(135deg,#A100C2,#5D36FF); color:#fff;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:opacity .15s;
+}
+.joule-send:hover { opacity:.85; }
+
+.joule-sidebar { display:flex; flex-direction:column; gap:12px; }
+.joule-insight-card {
+  background:#fff; border-radius:8px; border:1px solid #e5e5e5;
+  padding:14px 16px;
+}
+.joule-insight-title {
+  font-size:12px; font-weight:700; color:#1a3461; margin-bottom:10px;
+  display:flex; align-items:center; gap:6px;
+}
+.joule-insight-title span { width:8px; height:8px; border-radius:50%; background:linear-gradient(135deg,#A100C2,#5D36FF); display:inline-block; }
+.joule-action-btn {
+  display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:6px;
+  background:#f8f9fa; border:1px solid #e5e5e5; cursor:pointer; font-size:12px; color:#32363a;
+  margin-bottom:6px; transition:all .15s; width:100%; text-align:left;
+}
+.joule-action-btn:hover { background:#f0f4fb; border-color:#0a6ed1; color:#0a6ed1; }
+.joule-action-btn:last-child { margin-bottom:0; }
+.joule-insight-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #f5f5f5; font-size:12px; }
+.joule-insight-row:last-child { border-bottom:none; }
+.joule-pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; }
+.joule-pill-purple { background:#f3e5f5; color:#A100C2; }
+.joule-pill-blue { background:#e8f1fb; color:#0a6ed1; }
+.joule-pill-green { background:#e8f5e9; color:#107e3e; }
+.joule-pill-red { background:#fdeaea; color:#bb0000; }
+.joule-thinking {
+  font-size:11px; color:rgba(255,255,255,.7); display:flex; align-items:center; gap:5px;
+  margin-top:10px; padding:6px 12px; background:rgba(255,255,255,.1); border-radius:20px; width:fit-content;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ TOP BAR -->
+<header class="topbar" id="topbar">
+  <div class="topbar-left">
+    <div class="logo-shield" onclick="navigate('home','Sports','Season 25/26')">
+      <svg width="38" height="42" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 4L96 24V62C96 88 72 103 50 110C28 103 4 88 4 62V24L50 4Z" fill="#1a3461"/>
+        <path d="M50 10L90 28V62C90 85 68 99 50 106C32 99 10 85 10 62V28L50 10Z" fill="#1a3461"/>
+        <text x="22" y="34" fill="#FFD700" font-size="13" font-family="Arial">★</text>
+        <text x="43" y="30" fill="#FFD700" font-size="13" font-family="Arial">★</text>
+        <text x="64" y="34" fill="#FFD700" font-size="13" font-family="Arial">★</text>
+        <line x1="10" y1="62" x2="90" y2="62" stroke="#c8a84b" stroke-width="1.5"/>
+        <text x="50" y="58" fill="#fff" font-size="17" font-weight="bold" text-anchor="middle" font-family="Arial">SAP</text>
+        <text x="50" y="80" fill="#c8a84b" font-size="11" text-anchor="middle" font-family="Arial">UNITED</text>
+      </svg>
+    </div>
+    <div>
+      <div class="page-title" id="pageTitle">Sports</div>
+      <div class="page-subtitle" id="pageSubtitle">Season 25/26</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" onclick="navigate('home','Sports','Season 25/26')" title="Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </button>
+    <button class="icon-btn" title="Help">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ================================================================ PAGE: HOME -->
+<div id="page-home" class="page active">
+
+  <div class="section-hdr">Quick Insights <span class="text-muted fw-600" style="font-size:12px;margin-left:6px;">Season 25/26</span></div>
+
+  <div class="overview-card mb-16">
+    <div class="qi-wrap">
+      <!-- My Club -->
+      <div class="qi-sep">
+        <div class="qi-label">My Club</div>
+        <div class="flex gap-16 items-center mb-8">
+          <div style="text-align:center;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <div style="font-size:11px;color:#6a6d70;">Teams</div>
+            <div style="font-size:18px;font-weight:700;color:#1a3461;">4</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <div style="font-size:11px;color:#6a6d70;">Current Market Value</div>
+            <div style="font-size:14px;font-weight:700;color:#1a3461;">–</div>
+          </div>
+        </div>
+      </div>
+      <!-- Top 5 Valuable Players -->
+      <div class="qi-sep">
+        <div class="qi-label">Top 5 Valuable Players (M €)</div>
+        <div>
+          <div class="vp-row"><span class="vp-name">Michael Steinha…</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:100px"></div><span class="vp-val">55,83</span><span class="vp-change">+419%</span></div></div>
+          <div class="vp-row"><span class="vp-name">David Sane</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:76px"></div><span class="vp-val">43,55</span><span class="vp-change">+142%</span></div></div>
+          <div class="vp-row"><span class="vp-name">Felix Nyarko</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:75px"></div><span class="vp-val">43,26</span><span class="vp-change">+421%</span></div></div>
+          <div class="vp-row"><span class="vp-name">Alexandre Fourn…</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:63px"></div><span class="vp-val">36,24</span><span class="vp-change">+50%</span></div></div>
+          <div class="vp-row"><span class="vp-name">Dieter Knorr</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:60px"></div><span class="vp-val">34,90</span><span class="vp-change">+309%</span></div></div>
+        </div>
+      </div>
+      <!-- Expiring Contracts -->
+      <div class="qi-sep">
+        <div class="qi-label">Expiring Contracts</div>
+        <ul class="exp-list">
+          <li><span class="name">Jonas Omlin</span><span class="date">30.06.2026</span></li>
+          <li><span class="name">Jesper Schlich</span><span class="date">30.06.2026</span></li>
+          <li><span class="name">Naba Mensah</span><span class="date">31.08.2026</span></li>
+          <li><span class="name">Noah Carter</span><span class="date">01.02.2026</span></li>
+          <li><span class="name">Mateo Alvarez</span><span class="date">26.08.2026</span></li>
+          <li><span class="name">Akeem Gonzales</span><span class="date">30.06.2026</span></li>
+          <li><span class="name">Tim Müller</span><span class="date">19.01.2026</span></li>
+        </ul>
+      </div>
+      <!-- Last Match -->
+      <div class="qi-sep">
+        <div class="qi-label">Last Match</div>
+        <div style="font-size:11px;color:#6a6d70;">Bundesliga 2025/2026</div>
+        <div style="font-size:11px;color:#6a6d70;margin-bottom:6px;">16.05.2026 · MD 34</div>
+        <div style="font-size:13px;font-weight:700;color:#1a3461;margin-bottom:8px;">SAP United : Hamburger SV — 1 : 1</div>
+        <div class="mb-12">
+          <div class="text-muted text-sm mb-8">Current Standing</div>
+          <div class="flex items-center gap-8">
+            <span style="font-size:28px;font-weight:800;color:#1a3461;">6</span>
+            <span class="badge bdg-red" style="font-size:12px;">↓ 2</span>
+          </div>
+        </div>
+      </div>
+      <!-- Standings Top 5 -->
+      <div style="padding-left:20px;">
+        <div class="qi-label">Standings Top 5</div>
+        <table class="standings-tbl">
+          <thead><tr><th></th><th>R</th><th>G...</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Diff</th></tr></thead>
+          <tbody>
+            <tr><td>Bayern Munich</td><td>1</td><td>8</td><td>18</td><td>5</td><td>3</td><td>0</td><td>27</td><td>8</td><td class="diff-pos">19</td></tr>
+            <tr><td>Borussia Dortmund</td><td>2</td><td>8</td><td>18</td><td>5</td><td>3</td><td>0</td><td>14</td><td>6</td><td class="diff-pos">8</td></tr>
+            <tr><td>SC Freiburg</td><td>3</td><td>8</td><td>16</td><td>5</td><td>1</td><td>2</td><td>18</td><td>10</td><td class="diff-pos">8</td></tr>
+            <tr><td>RB Leipzig</td><td>4</td><td>8</td><td>15</td><td>5</td><td>0</td><td>3</td><td>22</td><td>11</td><td class="diff-neg">11</td></tr>
+            <tr><td>Werder Bremen</td><td>5</td><td>8</td><td>15</td><td>4</td><td>3</td><td>1</td><td>17</td><td>14</td><td class="diff-pos">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div class="section-hdr">Analytics</div>
+  <div class="nav-tiles mb-16">
+    <div class="nav-tile" onclick="navigate('management','Management Dashboard Sports','Team Overview SAP United')">
+      <div class="nt-left"><div class="nt-title">Management Dashboard</div><div class="nt-sub">Squad &amp; financials</div></div>
+      <div class="nt-icon">📊</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('player-profile','Digital Player Profile — Michael Hamilton Season 25/26','Current Month')">
+      <div class="nt-left"><div class="nt-title">Player One Pager</div><div class="nt-sub">Profile &amp; stats</div></div>
+      <div class="nt-icon">👤</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('contract-payments','Contract Payments — Christian Jaeger','Season 26/27')">
+      <div class="nt-left"><div class="nt-title">Player Payment Overview</div><div class="nt-sub">Salary &amp; bonuses</div></div>
+      <div class="nt-icon">💵</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('training','Training Overview','Season 25/26 — CW 47')">
+      <div class="nt-left"><div class="nt-title">Training Overview</div><div class="nt-sub">Sessions &amp; load</div></div>
+      <div class="nt-icon">⚽</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('player-diagnostics','Player Diagnostic Scorecard — Michael Hamilton Season 25/26','')">
+      <div class="nt-left"><div class="nt-title">Performance Diagnostics</div><div class="nt-sub">Metrics &amp; percentiles</div></div>
+      <div class="nt-icon">📈</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('scouting-league','Scouting League Coverage — Germany, Bundesliga','')">
+      <div class="nt-left"><div class="nt-title">Scouting League Coverage</div><div class="nt-sub">Bundesliga overview</div></div>
+      <div class="nt-icon">🔍</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('scouting-shortlist','Scouting Shortlist — Player Scouting Shortlist','')">
+      <div class="nt-left"><div class="nt-title">Scouting Shortlist</div><div class="nt-sub">Transfer targets</div></div>
+      <div class="nt-icon">⭐</div>
+    </div>
+  </div>
+
+  <!-- Transactional -->
+  <div class="section-hdr">Transactional System Sports One</div>
+  <div class="nav-tiles-6">
+    <div class="nav-tile">
+      <div class="nt-left"><div class="nt-title">Calendar</div><div class="nt-sub">Schedule &amp; events</div></div>
+      <div class="nt-icon">🗓️</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('contract-payments','Contract Payments — Christian Jaeger','Season 26/27')">
+      <div class="nt-left"><div class="nt-title">Contract Payments</div><div class="nt-sub">Monthly breakdown</div></div>
+      <div class="nt-icon">💵</div>
+    </div>
+    <div class="nav-tile">
+      <div class="nt-left"><div class="nt-title">Penalty Insights</div><div class="nt-sub">Discipline tracking</div></div>
+      <div class="nt-icon">⚽</div>
+    </div>
+    <div class="nav-tile">
+      <div class="nt-left"><div class="nt-title">Video Cockpit</div><div class="nt-sub">Match footage</div></div>
+      <div class="nt-icon">🎥</div>
+    </div>
+    <div class="nav-tile">
+      <div class="nt-left"><div class="nt-title">Immersive Match Analysis</div><div class="nt-sub">3D visualization</div></div>
+      <div class="nt-icon">🌐</div>
+    </div>
+    <div class="nav-tile" onclick="navigate('joule','Joule AI Copilot','Sports Intelligence')">
+      <div class="nt-left"><div class="nt-title">Joule Scenario</div><div class="nt-sub">AI assistant</div></div>
+      <div class="nt-icon">🤖</div>
+    </div>
+  </div>
+
+  <!-- SAP Analytics Cloud -->
+  <div class="section-hdr">SAP Analytics Cloud</div>
+  <div class="nav-tiles-4 mb-20">
+    <a class="nav-tile-analytics" href="https://demo-presalesemeasouth2.eu10.sapanalytics.cloud/sap/fpa/ui/tenants/c096e/bo/story/474D2102A27DFC4BD355537EFA9B450A" target="_blank" rel="noopener noreferrer">
+      <div class="nt-left">
+        <div class="nt-analytics-title">Stadium Finance</div>
+        <div class="nt-analytics-sub">↗ SAP Analytics Cloud</div>
+      </div>
+      <div class="nt-analytics-icon">🏟️</div>
+    </a>
+    <a class="nav-tile-analytics" href="https://demo-presalesemeasouth2.eu10.sapanalytics.cloud/sap/fpa/ui/app.html#/digitalboardroom&/db/1F5DE0868CE91A4F33A12FBA3B38B716/28EBBC10D19D7C1D1A003502FEDB23E4/474D2102A27DFC4BD355537EFA9B450A/b8fef8f3-84cc-4d1b-815c-ba877fbfa470///builder/?mode=view" target="_blank" rel="noopener noreferrer">
+      <div class="nt-left">
+        <div class="nt-analytics-title">Ticket Sales</div>
+        <div class="nt-analytics-sub">↗ SAP Analytics Cloud</div>
+      </div>
+      <div class="nt-analytics-icon">🎟️</div>
+    </a>
+    <a class="nav-tile-analytics" href="https://demo-presalesemeasouth2.eu10.sapanalytics.cloud/sap/fpa/ui/app.html#/digitalboardroom&/db/1F5DE0868CE91A4F33A12FBA3B38B716/29EBBC10D19D7C1D1A003502FEDB23E4/474D2102A27DFC4BD355537EFA9B450A/7e8db181-a12b-4c35-924a-9555a1b7530c///builder/?mode=view" target="_blank" rel="noopener noreferrer">
+      <div class="nt-left">
+        <div class="nt-analytics-title">EHS Report</div>
+        <div class="nt-analytics-sub">↗ SAP Analytics Cloud</div>
+      </div>
+      <div class="nt-analytics-icon">🛡️</div>
+    </a>
+    <a class="nav-tile-analytics" href="https://demo-presalesemeasouth2.eu10.sapanalytics.cloud/sap/fpa/ui/app.html#/digitalboardroom&/db/1F5DE0868CE91A4F33A12FBA3B38B716/2AEBBC10D19D7C1D1A003502FEDB23E4/474D2102A27DFC4BD355537EFA9B450A/f5fc6a16-35f0-4ca1-b095-792ddf57093a///builder/?mode=view" target="_blank" rel="noopener noreferrer">
+      <div class="nt-left">
+        <div class="nt-analytics-title">Tactical Room</div>
+        <div class="nt-analytics-sub">↗ SAP Analytics Cloud</div>
+      </div>
+      <div class="nt-analytics-icon">📋</div>
+    </a>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: MANAGEMENT DASHBOARD -->
+<div id="page-management" class="page">
+
+  <!-- OVERVIEW -->
+  <div class="section-hdr">Overview</div>
+  <div class="overview-card mb-20">
+    <div style="display:grid;grid-template-columns:200px 220px 180px 1fr;gap:0;align-items:start;">
+      <!-- Squad -->
+      <div style="border-right:1px solid #e5e5e5;padding-right:20px;margin-right:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Squad</div>
+        <div class="flex gap-16 mb-8">
+          <div style="text-align:center;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <div class="text-xs text-muted">Size</div>
+            <div style="font-size:22px;font-weight:700;color:#1a3461;">38</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <div class="text-xs text-muted">Age</div>
+            <div style="font-size:22px;font-weight:700;color:#1a3461;">⌀ 25,1</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <div class="text-xs text-muted">Market Value</div>
+            <div style="font-size:14px;font-weight:700;color:#1a3461;">€683,50 Million</div>
+          </div>
+        </div>
+      </div>
+      <!-- Expiring Contracts -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Expiring Contracts</div>
+        <ul class="exp-list">
+          <li><span class="name">Christian Jaeger</span><span class="date">30.06.2027</span></li>
+          <li><span class="name">Ben Hawighorst</span><span class="date">30.06.2027</span></li>
+          <li><span class="name">Dan Brody</span><span class="date">30.06.2027</span></li>
+          <li><span class="name">Daniel Okoro</span><span class="date">30.06.2027</span></li>
+          <li><span class="name">Rafael Sousa</span><span class="date">30.06.2027</span></li>
+        </ul>
+      </div>
+      <!-- Current Standing -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Current Standing</div>
+        <div class="flex items-center gap-12">
+          <span style="font-size:40px;font-weight:800;color:#1a3461;">6</span>
+          <div style="width:14px;height:14px;border-radius:50%;background:#107e3e;"></div>
+        </div>
+      </div>
+      <!-- Standings Top 5 -->
+      <div style="padding-left:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Standings Top 5</div>
+        <table class="standings-tbl">
+          <thead><tr><th></th><th>R</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Diff</th></tr></thead>
+          <tbody>
+            <tr><td>Bayern Munich</td><td>1</td><td>89</td><td>28</td><td>5</td><td>1</td><td>36</td><td>-</td><td class="diff-pos">86</td></tr>
+            <tr><td>Borussia Dortmund</td><td>2</td><td>73</td><td>22</td><td>7</td><td>5</td><td>70</td><td>34</td><td class="diff-pos">36</td></tr>
+            <tr><td>RB Leipzig</td><td>3</td><td>65</td><td>20</td><td>5</td><td>9</td><td>66</td><td>47</td><td class="diff-pos">19</td></tr>
+            <tr><td>VfB Stuttgart</td><td>4</td><td>62</td><td>18</td><td>8</td><td>8</td><td>71</td><td>49</td><td class="diff-pos">22</td></tr>
+            <tr><td>TSG Hoffenheim</td><td>5</td><td>61</td><td>18</td><td>7</td><td>9</td><td>65</td><td>52</td><td class="diff-pos">13</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH STATS + MEDICAL -->
+  <div class="section-hdr">Match Stats</div>
+  <div class="g2 mb-20">
+    <!-- Left: Last Match + IMPECT + Top3 -->
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+        <!-- Last Match -->
+        <div>
+          <div class="card-title">Last Match</div>
+          <div style="font-size:11px;color:#6a6d70;">Bundesliga 2025/2026</div>
+          <div style="font-size:11px;color:#6a6d70;margin-bottom:6px;">16.05.2026 · MD 34</div>
+          <div style="font-weight:700;color:#1a3461;margin-bottom:6px;">SAP United : Hamburger SV<br>1 : 1</div>
+          <div style="font-size:11px;margin-bottom:6px;">⚽ Dieter Knorr</div>
+          <div class="flex gap-4">
+            <span class="badge bdg-yellow">1 🟨</span>
+            <span class="badge bdg-gray">– 🟨🟥</span>
+            <span class="badge bdg-red">1 🟥</span>
+          </div>
+        </div>
+        <!-- IMPECT -->
+        <div>
+          <div class="card-title" style="font-size:12px;display:flex;align-items:center;gap:6px;">
+            <span style="font-style:italic;color:#0a6ed1;">IMPECT</span> Advanced Stats
+          </div>
+          <div style="font-size:10px;color:#6a6d70;margin-bottom:6px;display:flex;gap:12px;">
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:10px;height:10px;background:#0a6ed1;display:inline-block;border-radius:1px;"></span>SAP United</span>
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:10px;height:10px;background:#74b3f0;display:inline-block;border-radius:1px;"></span>Hamburger SV</span>
+          </div>
+          <div style="font-size:11px;margin-bottom:4px;">xG Shots</div>
+          <div class="dual-bar mb-8"><div class="db-left" style="width:61%;">61%</div><div class="db-right" style="width:39%;">39%</div></div>
+          <div style="font-size:11px;margin-bottom:4px;">Packing xG</div>
+          <div class="dual-bar mb-8"><div class="db-left" style="width:59%;">59%</div><div class="db-right" style="width:41%;">41%</div></div>
+          <div style="font-size:11px;margin-bottom:4px;">Shots at Goal</div>
+          <div class="dual-bar mb-8"><div class="db-left" style="width:57%;">57%</div><div class="db-right" style="width:43%;">43%</div></div>
+          <div style="font-size:11px;margin-bottom:4px;">Successful Passes</div>
+          <div class="dual-bar mb-8"><div class="db-left" style="width:61%;">61%</div><div class="db-right" style="width:39%;">39%</div></div>
+          <div style="font-size:11px;margin-bottom:4px;">Ball Wins</div>
+          <div class="dual-bar mb-8"><div class="db-left" style="width:50%;">50%</div><div class="db-right" style="width:50%;">50%</div></div>
+          <div style="font-size:11px;margin-bottom:4px;">Ball Losses</div>
+          <div class="dual-bar"><div class="db-left" style="width:50%;">50%</div><div class="db-right" style="width:50%;">50%</div></div>
+        </div>
+        <!-- Top 3 Goals / Minutes -->
+        <div>
+          <div class="card-title">Top 3 Goals 25/26</div>
+          <div class="flex gap-12 justify-between mb-16">
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#0a6ed1;margin:0 auto 4px;">AF</div>
+              <span class="rank-circle" style="background:#1a3461;">1</span>
+              <div style="font-size:11px;color:#6a6d70;">Fournier</div>
+              <div class="num">16</div>
+            </div>
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#1a7f4b;margin:0 auto 4px;">AG</div>
+              <span class="rank-circle" style="background:#6a6d70;">2</span>
+              <div style="font-size:11px;color:#6a6d70;">Gonzales</div>
+              <div class="num">8</div>
+            </div>
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#e9730c;margin:0 auto 4px;">MS</div>
+              <span class="rank-circle" style="background:#c8a84b;">3</span>
+              <div style="font-size:11px;color:#6a6d70;">Steinha…</div>
+              <div class="num">6</div>
+            </div>
+          </div>
+          <div class="card-title">Top 3 Minutes Played 25/26</div>
+          <div class="flex gap-12 justify-between">
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#0a6ed1;margin:0 auto 4px;">KK</div>
+              <span class="rank-circle" style="background:#1a3461;">1</span>
+              <div style="font-size:11px;color:#6a6d70;">Kovacs</div>
+              <div style="font-size:14px;font-weight:700;color:#1a3461;">2.667</div>
+            </div>
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#1a7f4b;margin:0 auto 4px;">JS</div>
+              <span class="rank-circle" style="background:#6a6d70;">2</span>
+              <div style="font-size:11px;color:#6a6d70;">Smith</div>
+              <div style="font-size:14px;font-weight:700;color:#1a3461;">2.575</div>
+            </div>
+            <div class="player-card">
+              <div class="avatar av-md" style="background:#e9730c;margin:0 auto 4px;">TP</div>
+              <span class="rank-circle" style="background:#c8a84b;">3</span>
+              <div style="font-size:11px;color:#6a6d70;">Pander</div>
+              <div style="font-size:14px;font-weight:700;color:#1a3461;">2.546</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Medical -->
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <!-- Left Medical -->
+        <div>
+          <div class="card-title">Medical</div>
+          <div class="text-sm fw-600 text-muted mb-8">Current Month Injuries</div>
+          <div class="flex gap-16 mb-12">
+            <div style="text-align:center;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <div class="text-xs text-muted">Injuries</div>
+              <div style="font-size:22px;font-weight:700;color:#1a3461;">12</div>
+            </div>
+            <div style="text-align:center;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              <div class="text-xs text-muted">Sicknesses</div>
+              <div style="font-size:22px;font-weight:700;color:#1a3461;">1</div>
+            </div>
+            <div style="text-align:center;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <div class="text-xs text-muted">Absence Days</div>
+              <div style="font-size:22px;font-weight:700;color:#1a3461;">99</div>
+            </div>
+          </div>
+          <div class="text-sm fw-600 text-muted mb-8">Injuries &amp; Absence Days 25/26</div>
+          <div style="height:80px;position:relative;">
+            <canvas id="injuryChart"></canvas>
+          </div>
+        </div>
+        <!-- Right: Injuries by player -->
+        <div>
+          <div class="text-sm fw-600 text-muted mb-8">Injuries by Player</div>
+          <div>
+            <div class="player-row" style="border-bottom:1px solid #f0f0f0;padding:4px 0;">
+              <div class="avatar av-sm" style="background:#0a6ed1;">LH</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">Leon Hartmann</div>
+                <div style="font-size:10px;color:#6a6d70;">01.04… · Medial hamstring tendon rupture</div>
+              </div>
+              <div style="font-weight:700;color:#1a3461;">100</div>
+            </div>
+            <div class="player-row" style="border-bottom:1px solid #f0f0f0;padding:4px 0;">
+              <div class="avatar av-sm" style="background:#1a7f4b;">JS</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">Jesper Schlich</div>
+                <div style="font-size:10px;color:#6a6d70;">04.03… · Adductor longus rupture</div>
+              </div>
+              <div style="font-weight:700;color:#1a3461;">72</div>
+            </div>
+            <div class="player-row" style="border-bottom:1px solid #f0f0f0;padding:4px 0;">
+              <div class="avatar av-sm" style="background:#e9730c;">NM</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">Naba Mensah</div>
+                <div style="font-size:10px;color:#6a6d70;">10.09… · Hamstring muscle haematoma</div>
+              </div>
+              <div style="font-weight:700;color:#1a3461;">21</div>
+            </div>
+            <div class="player-row" style="border-bottom:1px solid #f0f0f0;padding:4px 0;">
+              <div class="avatar av-sm" style="background:#8338ec;">NC</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">Noah Carter</div>
+                <div style="font-size:10px;color:#6a6d70;">09.09… · Ankle syndesmosis sprain</div>
+              </div>
+              <div style="font-weight:700;color:#1a3461;">57</div>
+            </div>
+            <div class="player-row" style="padding:4px 0;">
+              <div class="avatar av-sm" style="background:#fb8500;">FN</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12px;font-weight:600;">Felix Nvarko</div>
+                <div style="font-size:10px;color:#6a6d70;">17.09… · Ankle Injuries (Knöchel)</div>
+              </div>
+              <div style="font-weight:700;color:#1a3461;">42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING + SALARY + SCOUTING -->
+  <div class="g3 mb-20">
+    <!-- Training -->
+    <div class="card">
+      <div class="card-title">Training</div>
+      <div class="text-sm fw-600 text-muted mb-8">Current Month</div>
+      <div class="flex gap-12 mb-12">
+        <div style="text-align:center;"><div class="text-xs text-muted">Units</div><div style="font-size:20px;font-weight:700;color:#1a3461;">31</div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Hours</div><div style="font-size:20px;font-weight:700;color:#1a3461;">36,43</div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Participation</div><div style="height:40px;width:40px;position:relative;"><canvas id="trainingParticipation"></canvas></div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Intensity</div><div style="height:40px;width:40px;position:relative;"><canvas id="trainingIntensity"></canvas></div></div>
+      </div>
+      <div class="text-sm fw-600 text-muted mb-4">Objectives</div>
+      <div class="flex items-center gap-12">
+        <div style="height:80px;width:80px;position:relative;"><canvas id="trainingObjectives"></canvas></div>
+        <div style="font-size:11px;">
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;"><span style="width:10px;height:10px;background:#1a3461;border-radius:2px;display:inline-block;"></span> AT – Athletic</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;"><span style="width:10px;height:10px;background:#0a6ed1;border-radius:2px;display:inline-block;"></span> TA – Tactical</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;"><span style="width:10px;height:10px;background:#74b3f0;border-radius:2px;display:inline-block;"></span> TE – Technical</div>
+          <div style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#c8d8ef;border-radius:2px;display:inline-block;"></span> ZZ – Others</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Salary Costs -->
+    <div class="card">
+      <div class="card-title">Salary Costs (per season)</div>
+      <div class="flex gap-16 mb-12 items-center">
+        <div><div class="text-xs text-muted">Σ Total</div><div style="font-size:18px;font-weight:700;color:#1a3461;">€100,20 Million</div></div>
+        <div><div class="text-xs text-muted">⌀ Avg</div><div style="font-size:18px;font-weight:700;color:#1a3461;">€5,89 Million</div></div>
+      </div>
+      <div class="text-sm fw-600 text-muted mb-8">Base Salary vs. Minutes Played</div>
+      <div style="height:140px;position:relative;"><canvas id="salaryScatter"></canvas></div>
+      <div class="flex justify-between mt-8" style="font-size:11px;color:#6a6d70;">
+        <div>
+          <div class="text-xs fw-600 text-dark mb-4">Expensive 3 €/Min</div>
+          <div class="salary-row"><span class="sal-name">Steinha…</span><span class="sal-val">6.810</span></div>
+          <div class="salary-row"><span class="sal-name">Haddad</span><span class="sal-val">6.667</span></div>
+        </div>
+        <div>
+          <div class="text-xs fw-600 text-dark mb-4">Favourable 3 €/Min</div>
+          <div class="salary-row"><span class="sal-name">Beierloerzer</span><span class="sal-val">272</span></div>
+          <div class="salary-row"><span class="sal-name">Becker</span><span class="sal-val">679</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scouting -->
+    <div class="card">
+      <div class="card-title">Scouting / Squad Planning</div>
+      <div class="flex gap-12 mb-12">
+        <div style="text-align:center;"><div class="text-xs text-muted">Requests</div><div style="font-size:20px;font-weight:700;color:#1a3461;">14</div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Reports</div><div style="font-size:20px;font-weight:700;color:#1a3461;">148</div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Ratings</div><div style="font-size:20px;font-weight:700;color:#1a3461;">3,56</div></div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Extraord.</div><div style="font-size:20px;font-weight:700;color:#1a3461;">23</div></div>
+      </div>
+      <div class="text-sm fw-600 text-muted mb-4">Status Updates</div>
+      <ul class="exp-list mb-12" style="list-style:none;">
+        <li><span class="name">Finn Jeltsch</span><span class="date text-muted" style="font-size:11px;">70 Extraordinary Player</span></li>
+        <li><span class="name">Rocco Reitz</span><span class="date text-muted" style="font-size:11px;">50 Follow Player</span></li>
+        <li><span class="name">Said El Mala</span><span class="date text-muted" style="font-size:11px;">50 Follow Player</span></li>
+        <li><span class="name">Nnamdi Collins</span><span class="date text-muted" style="font-size:11px;">99 Not relevant</span></li>
+        <li><span class="name">Lennart Karl</span><span class="date text-muted" style="font-size:11px;">70 Extraordinary Player</span></li>
+      </ul>
+      <div class="text-sm fw-600 text-muted mb-4">Expiring Contracts 25/26 (Market Value)</div>
+      <div>
+        <div class="flex justify-between" style="font-size:11px;padding:3px 0;border-bottom:1px solid #f0f0f0;"><span class="lnk">Noah Atubolu</span><span class="text-muted">Eintracht F. TW</span><span class="fw-600">21,7</span></div>
+        <div class="flex justify-between" style="font-size:11px;padding:3px 0;border-bottom:1px solid #f0f0f0;"><span class="lnk">Jack O'Connor</span><span class="text-muted">Beşiktaş RA</span><span class="fw-600">20,1</span></div>
+        <div class="flex justify-between" style="font-size:11px;padding:3px 0;border-bottom:1px solid #f0f0f0;"><span class="lnk">Tobias Ringer</span><span class="text-muted">SL Benfica OM</span><span class="fw-600">18,6</span></div>
+        <div class="flex justify-between" style="font-size:11px;padding:3px 0;border-bottom:1px solid #f0f0f0;"><span class="lnk">Samuel Mban…</span><span class="text-muted">Bologna FC LA</span><span class="fw-600">17,5</span></div>
+        <div class="flex justify-between" style="font-size:11px;padding:3px 0;"><span class="lnk">Dan Brody</span><span class="text-muted">SAP United</span><span class="fw-600">4,9</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: PLAYER PROFILE -->
+<div id="page-player-profile" class="page">
+
+  <!-- PLAYER HEADER -->
+  <div class="overview-card mb-16">
+    <div style="display:grid;grid-template-columns:auto 200px 220px 1fr 240px;gap:0;align-items:start;">
+      <div class="avatar av-lg" style="background:#0a6ed1;margin-right:16px;">MH</div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Player Info</div>
+        <table style="font-size:12px;border-collapse:collapse;">
+          <tr><td style="color:#6a6d70;padding-right:8px;">Date of Birth:</td><td class="fw-600">08.12.2010</td></tr>
+          <tr><td style="color:#6a6d70;">Age:</td><td class="fw-600">15.9</td></tr>
+          <tr><td style="color:#6a6d70;">Team:</td><td class="fw-600">SAP United, U16</td></tr>
+          <tr><td style="color:#6a6d70;">Position:</td><td class="fw-600">Defense</td></tr>
+          <tr><td style="color:#6a6d70;">Nationality:</td><td class="fw-600">German</td></tr>
+          <tr><td style="color:#6a6d70;">Leg:</td><td class="fw-600">Both Feet</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Contact Details</div>
+        <table style="font-size:12px;border-collapse:collapse;">
+          <tr><td style="color:#6a6d70;padding-right:8px;">Address</td><td>Im Feldchen 3</td></tr>
+          <tr><td style="color:#6a6d70;">City</td><td>80333, Munich</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Assignments</div>
+        <table class="dtbl" style="font-size:11px;">
+          <thead><tr><th>Start Date</th><th>End Date</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>01.07.2026</td><td>30.06.2027</td><td>SAP United, U19</td></tr>
+            <tr><td>01.01.2026</td><td>31.12.2026</td><td>Germany, U16</td></tr>
+            <tr><td>01.10.2025</td><td>30.06.2026</td><td>SAP United, U17</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Notes</div>
+        <div style="font-size:12px;border-bottom:1px solid #f0f0f0;padding-bottom:8px;margin-bottom:8px;">
+          <div class="text-muted text-xs">🤝 Agent info · Duration: 30 Min</div>
+          <div>Contract Framework for Michael Hamilton and future plans at the club, as well as salary negotiations.</div>
+        </div>
+        <div style="font-size:12px;">
+          <div class="text-muted text-xs">👨‍👩‍👦 Parents feedback · Duration: 20 Min</div>
+          <div>Discussion of contract negotiations and goals for the player at the club.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING + MATCH + EVALUATIONS -->
+  <div class="g3 mb-16">
+    <!-- Training -->
+    <div class="card">
+      <div class="card-title">Training</div>
+      <div class="flex justify-between items-center mb-12">
+        <div>
+          <div class="text-sm text-muted">Participation</div>
+          <div class="flex items-center gap-8 mb-4">
+            <span style="font-size:22px;font-weight:700;color:#1a3461;">4.2</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6a6d70" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="flex items-center gap-6 mb-4">
+            <div style="width:60px;height:14px;background:#0a6ed1;border-radius:2px;"></div>
+            <span class="text-xs">18</span>
+            <span style="width:16px;height:14px;background:#74b3f0;display:inline-block;border-radius:2px;"></span>
+            <span class="text-xs">3 &nbsp; 86%</span>
+          </div>
+          <div class="text-xs text-muted">■ Missed Training</div>
+          <div class="text-xs text-muted mt-8">🕐 17,9 h</div>
+        </div>
+        <div>
+          <div class="text-xs text-muted mb-4">Objective (min)</div>
+          <div style="height:80px;width:80px;position:relative;"><canvas id="ppObjectives"></canvas></div>
+        </div>
+      </div>
+      <div class="text-sm text-muted mb-4">Training Team</div>
+      <div class="flex items-center gap-6">
+        <div style="width:80px;height:14px;background:#1a3461;border-radius:2px;"></div>
+        <span class="text-xs">17</span>
+        <span style="width:8px;height:14px;background:#74b3f0;display:inline-block;border-radius:2px;"></span>
+        <span class="text-xs">18</span>
+      </div>
+      <div class="flex gap-8 mt-4" style="font-size:11px;">
+        <span style="color:#6a6d70;">■ Individualtraining</span>
+        <span style="color:#0a6ed1;">■ SAP United, U16</span>
+      </div>
+    </div>
+
+    <!-- Match -->
+    <div class="card">
+      <div class="card-title">Match</div>
+      <div class="flex justify-between items-center mb-8">
+        <div class="text-sm fw-600 text-dark">Match Statistics</div>
+        <div class="flex items-center gap-4"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6a6d70" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="fw-600">3.2</span></div>
+      </div>
+      <div class="ms-grid mb-12">
+        <div class="ms-box"><div class="ms-num">13</div><div class="ms-lbl">⚽ Played</div></div>
+        <div class="ms-box"><div class="ms-num">9</div><div class="ms-lbl">👤 Start 11</div></div>
+        <div class="ms-box"><div class="ms-num">–</div><div class="ms-lbl">⚽ Goals</div></div>
+        <div class="ms-box"><div class="ms-num">4</div><div class="ms-lbl">↩ Sub. In</div></div>
+        <div class="ms-box" style="border-top:3px solid #e9730c;"><div class="ms-num">1</div><div class="ms-lbl">🟨 Yellow</div></div>
+        <div class="ms-box"><div class="ms-num">–</div><div class="ms-lbl">🟨🟥 YR</div></div>
+        <div class="ms-box" style="border-top:3px solid #bb0000;"><div class="ms-num">1</div><div class="ms-lbl">🟥 Red</div></div>
+        <div class="ms-box"><div class="ms-num">3</div><div class="ms-lbl">↪ Sub. Out</div></div>
+      </div>
+      <div class="text-sm fw-600 text-muted mb-6">Min/Competition</div>
+      <div class="text-xs text-muted mb-4">DFB-Nachwuchsliga</div>
+      <div class="dual-bar mb-4" style="height:18px;">
+        <div class="db-left" style="width:25%;background:#c8d8ef;color:#1a3461;">25%</div>
+        <div class="db-right" style="width:74%;background:#0a6ed1;">74%</div>
+      </div>
+      <div class="dual-bar" style="height:18px;">
+        <div class="db-left" style="width:50%;background:#1a3461;">50%</div>
+        <div class="db-right" style="width:50%;">50%</div>
+      </div>
+      <div class="flex gap-12 mt-4" style="font-size:11px;">
+        <span style="color:#c8d8ef;">■ Minutes Played</span>
+        <span style="color:#0a6ed1;">■ Missed Minutes</span>
+      </div>
+    </div>
+
+    <!-- Player Evaluations -->
+    <div class="card">
+      <div class="card-title">Player Evaluations</div>
+      <div style="font-size:12px;line-height:1.5;border-bottom:1px solid #f0f0f0;padding-bottom:12px;margin-bottom:12px;">
+        <div class="text-sm fw-600 text-dark mb-4">Player Rating</div>
+        <p style="color:#32363a;font-size:11px;">Michael has trouble to keep up with his peers in terms of physicality and athletic ability. In large scale games his athletic deficiencies are noticeable compared to smaller ingame situations, where he shines due to his great vision and good understanding of the game.</p>
+        <div class="flex justify-between items-center mt-8">
+          <span class="text-sm fw-600 text-dark">Player Rating</span>
+          <span style="font-size:18px;font-weight:700;color:#1a3461;">3,0</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-4">School Rating</div>
+        <p style="font-size:11px;color:#32363a;">Michael has some trouble in MINT subjects such as Chemistry, Mathematics and Physics. The rest of his academic performance ranges from good to excellent. He is a very good student with great manners.</p>
+        <div class="flex justify-between items-center mt-8">
+          <span class="text-sm fw-600 text-dark">School Rating</span>
+          <span style="font-size:18px;font-weight:700;color:#1a3461;">4,0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFORMANCE DIAGNOSTICS + HEALTH -->
+  <div class="g2">
+    <!-- Performance Diagnostics -->
+    <div class="card">
+      <div class="card-title">Performance Diagnostics</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;">
+        <!-- Sprinting -->
+        <div>
+          <div class="text-sm fw-600 text-dark mb-8">Sprinting</div>
+          <div class="text-xs text-muted mb-4">10m Time</div>
+          <div style="background:#fdeaea;border-radius:4px;padding:6px 10px;text-align:center;margin-bottom:6px;">
+            <span style="font-size:16px;font-weight:700;color:#bb0000;">1.87 s</span>
+          </div>
+          <div class="text-xs text-muted mb-4">30m Time</div>
+          <div style="background:#fdeaea;border-radius:4px;padding:6px 10px;text-align:center;margin-bottom:6px;">
+            <span style="font-size:16px;font-weight:700;color:#bb0000;">4.24 s</span>
+          </div>
+          <div class="text-xs text-muted mb-4">Max Velocity (km/h)</div>
+          <div style="background:#fdeaea;border-radius:4px;padding:6px 10px;text-align:center;">
+            <span style="font-size:16px;font-weight:700;color:#bb0000;">29.2 km/h</span>
+          </div>
+        </div>
+        <!-- Endurance -->
+        <div>
+          <div class="text-sm fw-600 text-dark mb-8">Endurance</div>
+          <div class="text-xs text-muted mb-4">Aerobic Threshold</div>
+          <div style="background:#fdeaea;border-radius:4px;padding:6px 10px;text-align:center;margin-bottom:6px;">
+            <span style="font-size:16px;font-weight:700;color:#bb0000;">7.5 km/h</span>
+          </div>
+          <div class="text-xs text-muted mb-4">Anaerobic Threshold</div>
+          <div style="background:#fff8e1;border-radius:4px;padding:6px 10px;text-align:center;margin-bottom:6px;">
+            <span style="font-size:16px;font-weight:700;color:#e9730c;">10.5 km/h</span>
+          </div>
+          <div class="text-xs text-muted mb-4">Max Velocity</div>
+          <div style="background:#fff8e1;border-radius:4px;padding:6px 10px;text-align:center;">
+            <span style="font-size:16px;font-weight:700;color:#e9730c;">16.5 km/h</span>
+          </div>
+        </div>
+        <!-- Biological Maturation -->
+        <div>
+          <div class="text-sm fw-600 text-dark mb-8">Biological Maturation</div>
+          <div class="text-xs text-muted mb-2">Chron. Age (vs. Bio Age)</div>
+          <div class="bio-box"><div class="bio-val">15,1 yr</div><div class="bio-dev">+1,0 yr</div></div>
+          <div class="text-xs text-muted mb-2">Height (vs. Adults Height)</div>
+          <div class="bio-box"><div class="bio-val">158.00 cm</div><div class="bio-dev">+22.00</div></div>
+          <div class="text-xs text-muted mb-2">% Adults Height</div>
+          <div class="bio-box"><div class="bio-pct">82%</div></div>
+        </div>
+        <!-- Cognitive Capacity -->
+        <div>
+          <div class="text-sm fw-600 text-dark mb-8">Cognitive Capacity</div>
+          <div class="cog-box"><span class="cog-label">Responsive-ness</span><div class="cog-val cog-green">78</div></div>
+          <div class="cog-box"><span class="cog-label">Speed of Action</span><div class="cog-val cog-green">81</div></div>
+          <div class="cog-box"><span class="cog-label">Overview</span><div class="cog-val cog-green">92</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health -->
+    <div class="card">
+      <div class="card-title">Health</div>
+      <table class="dtbl">
+        <thead><tr><th>Date</th><th>Diagnosis</th><th>Exempt days</th></tr></thead>
+        <tbody>
+          <tr><td>13.01.2025</td><td>Acute Concussion akute Gehirnerschütterung (HNCA)</td><td class="fw-600">12</td></tr>
+          <tr><td>17.02.2025</td><td>Bronchitis Bronchitis (MIRB)</td><td class="fw-600">9</td></tr>
+          <tr><td>13.05.2025</td><td>Adductor longus strain Zerrung M. Adduktor longus (TMAL)</td><td class="fw-600">34</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: PLAYER DIAGNOSTICS -->
+<div id="page-player-diagnostics" class="page">
+
+  <!-- PLAYER HEADER -->
+  <div class="overview-card mb-16">
+    <div style="display:grid;grid-template-columns:auto 220px 260px 1fr;gap:0;align-items:start;">
+      <div class="avatar av-lg" style="background:#0a6ed1;margin-right:16px;">MH</div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Player Info</div>
+        <table style="font-size:12px;border-collapse:collapse;">
+          <tr><td style="color:#6a6d70;padding-right:8px;">Date of Birth:</td><td class="fw-600">08.12.2010</td></tr>
+          <tr><td style="color:#6a6d70;">Age:</td><td class="fw-600">15.9</td></tr>
+          <tr><td style="color:#6a6d70;">Team:</td><td class="fw-600">SAP United, U16</td></tr>
+          <tr><td style="color:#6a6d70;">Position:</td><td class="fw-600">(Null); Defense; Midfield; Forward; Goal</td></tr>
+          <tr><td style="color:#6a6d70;">Nationality:</td><td class="fw-600">German</td></tr>
+          <tr><td style="color:#6a6d70;">Leg:</td><td class="fw-600">–; Right Foot; Both</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Assignments</div>
+        <table class="dtbl" style="font-size:11px;">
+          <thead><tr><th>Start Date</th><th>End Date</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>01.07.2026</td><td>30.06.2027</td><td>SAP United, U19</td></tr>
+            <tr><td>01.01.2026</td><td>31.12.2026</td><td>Germany, U16</td></tr>
+            <tr><td>01.10.2025</td><td>30.06.2026</td><td>SAP United, U17</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Match Statistics</div>
+        <div class="ms-grid">
+          <div class="ms-box"><div class="ms-num">13</div><div class="ms-lbl">⚽ Played</div></div>
+          <div class="ms-box"><div class="ms-num">9</div><div class="ms-lbl">Start 11</div></div>
+          <div class="ms-box"><div class="ms-num">–</div><div class="ms-lbl">⚽ Goals</div></div>
+          <div class="ms-box"><div class="ms-num">4</div><div class="ms-lbl">↩ Sub. In</div></div>
+          <div class="ms-box"><div class="ms-num">1</div><div class="ms-lbl">🟨 Yellow</div></div>
+          <div class="ms-box"><div class="ms-num">–</div><div class="ms-lbl">🟨🟥</div></div>
+          <div class="ms-box"><div class="ms-num">1</div><div class="ms-lbl">🟥 Red</div></div>
+          <div class="ms-box"><div class="ms-num">3</div><div class="ms-lbl">↪ Sub. Out</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTICS -->
+  <div class="card mb-16">
+    <div class="card-title">Latest Performance Diagnostics results</div>
+    <div class="g2">
+      <!-- Left: Metrics -->
+      <div>
+        <!-- Sprinting -->
+        <div class="mb-16">
+          <div class="text-sm fw-600 text-dark mb-8">Sprinting</div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:4px;">
+            <div class="text-xs text-muted fw-600">Value (Development)</div>
+            <div></div>
+            <div class="text-xs text-muted fw-600 text-center">⌀ Team</div>
+            <div class="text-xs text-muted fw-600 text-center">Percentile *</div>
+          </div>
+          <!-- 5m Time -->
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">5m Time</div>
+            <div>
+              <div class="diag-bar"><span>1,06 s</span><span class="diag-dev">(-0,04 s)</span></div>
+              <div class="diag-timeline">
+                <div class="diag-dot">1,10</div><div class="diag-dot">1,10</div><div class="diag-dot cur">1,06</div>
+              </div>
+            </div>
+            <div class="text-xs text-center fw-600">1,09 s</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:92%;"></div></div><div class="pct-num">92</div></div>
+          </div>
+          <!-- 10m Time -->
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">10m Time</div>
+            <div>
+              <div class="diag-bar"><span>1,80 s</span><span class="diag-dev">(-0,02 s)</span></div>
+              <div class="diag-timeline">
+                <div class="diag-dot">1,88</div><div class="diag-dot">1,82</div><div class="diag-dot cur">1,80</div>
+              </div>
+            </div>
+            <div class="text-xs text-center fw-600">1,81 s</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:83%;"></div></div><div class="pct-num">83</div></div>
+          </div>
+          <!-- 30m Time -->
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;">
+            <div class="text-xs text-muted">30m Time</div>
+            <div>
+              <div class="diag-bar"><span>4,05 s</span><span class="diag-dev">(-0,20 s)</span></div>
+              <div class="diag-timeline">
+                <div class="diag-dot">4,22</div><div class="diag-dot">4,25</div><div class="diag-dot cur">4,05</div>
+              </div>
+            </div>
+            <div class="text-xs text-center fw-600">4,18 s</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:92%;"></div></div><div class="pct-num">92</div></div>
+          </div>
+        </div>
+
+        <!-- Endurance -->
+        <div class="mb-16">
+          <div class="text-sm fw-600 text-dark mb-8">Endurance</div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">Aerobic Threshold</div>
+            <div>
+              <div class="diag-bar" style="background:#e9730c;"><span>7,6 km/h</span><span style="color:#ffe0b2;font-size:10px;">(-0,6 km/h)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">8,2</div><div class="diag-dot">8,2</div><div class="diag-dot cur" style="background:#e9730c;">7,6</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">8,13 km/h</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:25%;"></div></div><div class="pct-num">25</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">Anaerobic Threshold</div>
+            <div>
+              <div class="diag-bar"><span>12,5 km/h</span><span class="diag-dev">(-2,5 km/h)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">13,4</div><div class="diag-dot">15,0</div><div class="diag-dot cur">12,5</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">11,77 km/h</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:75%;"></div></div><div class="pct-num">75</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;">
+            <div class="text-xs text-muted">Max Velocity (km/h)</div>
+            <div>
+              <div class="diag-bar" style="background:#bb0000;"><span>15,4 km/h</span><span style="color:#ffcdd2;font-size:10px;">(-1,7 km/h)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">16,5</div><div class="diag-dot">17,0</div><div class="diag-dot cur" style="background:#bb0000;">15,4</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">16,4 km/h</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:8%;background:#bb0000;"></div></div><div class="pct-num">8</div></div>
+          </div>
+        </div>
+
+        <!-- Jumping -->
+        <div>
+          <div class="text-sm fw-600 text-dark mb-8">Jumping</div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">Counter Movem. Jump</div>
+            <div>
+              <div class="diag-bar"><span>32,7 cm</span><span class="diag-dev">(-3,4 cm)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">36,1</div><div class="diag-dot cur">32,7</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">32,75 cm</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:92%;"></div></div><div class="pct-num">92</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;margin-bottom:8px;">
+            <div class="text-xs text-muted">Squat Jump</div>
+            <div>
+              <div class="diag-bar" style="background:#e9730c;"><span>26,8 cm</span><span style="color:#ffe0b2;font-size:10px;">(-10,8 cm)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">37,6</div><div class="diag-dot cur" style="background:#e9730c;">26,8</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">30,31 cm</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:33%;"></div></div><div class="pct-num">33</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:120px 1fr 80px 80px;gap:8px;align-items:center;">
+            <div class="text-xs text-muted">Drop Jump</div>
+            <div>
+              <div class="diag-bar"><span>33,0 cm</span><span class="diag-dev">(+2,1 cm)</span></div>
+              <div class="diag-timeline"><div class="diag-dot">30,9</div><div class="diag-dot cur">33,0</div></div>
+            </div>
+            <div class="text-xs text-center fw-600">30,45 cm</div>
+            <div class="pct-row"><div class="pct-track"><div class="pct-fill" style="width:83%;"></div></div><div class="pct-num">83</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Radar Chart -->
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Percentile per Team Age and Event</div>
+        <div class="flex gap-12 mb-8" style="font-size:11px;">
+          <span style="color:#1a3461;">— 1</span>
+          <span style="color:#74b3f0;">– – 2</span>
+          <span style="color:#c8d8ef;">– – 3</span>
+        </div>
+        <div style="height:380px;position:relative;"><canvas id="diagnosticsRadar"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: SCOUTING LEAGUE -->
+<div id="page-scouting-league" class="page">
+
+  <!-- TOP CONTROLS -->
+  <div class="flex justify-between items-center mb-16">
+    <div class="flex gap-8">
+      <button class="icon-btn" style="border:1px solid #e5e5e5;width:auto;padding:0 10px;gap:6px;">⋮⋮ ···</button>
+    </div>
+    <div class="flex gap-8">
+      <div style="font-size:11px;color:#6a6d70;">Country</div>
+      <div style="font-size:12px;font-weight:600;color:#0a6ed1;border:1px solid #e5e5e5;padding:3px 10px;border-radius:4px;">DEU ▾</div>
+      <div style="font-size:11px;color:#6a6d70;">Competition</div>
+      <div style="font-size:12px;font-weight:600;color:#0a6ed1;border:1px solid #e5e5e5;padding:3px 10px;border-radius:4px;">Germany, Bundesliga ▾</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="section-hdr">Overview</div>
+  <div class="overview-card mb-20">
+    <div style="display:grid;grid-template-columns:240px 220px 220px 1fr;gap:0;align-items:start;">
+      <!-- Competition Facts -->
+      <div style="border-right:1px solid #e5e5e5;padding-right:20px;margin-right:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Competition Facts</div>
+        <div class="flex gap-12">
+          <div style="text-align:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            <div class="text-xs text-muted">Total Player Count</div>
+            <div style="font-size:18px;font-weight:700;color:#1a3461;">614</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <div class="text-xs text-muted">Age</div>
+            <div style="font-size:18px;font-weight:700;color:#1a3461;">⌀ 25,8</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>
+            <div class="text-xs text-muted">Market Value</div>
+            <div style="font-size:14px;font-weight:700;color:#1a3461;">⌀ €14,69 m</div>
+          </div>
+          <div style="text-align:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a6ed1" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v3m0 0v3m0-3h3m-3 0H8"/></svg>
+            <div class="text-xs text-muted">Scouted Players</div>
+            <div style="font-size:18px;font-weight:700;color:#1a3461;">66</div>
+            <div class="text-xs text-muted">-2.0%</div>
+          </div>
+        </div>
+      </div>
+      <!-- Top 5 Scouted Players -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Top 5 Scouted Players</div>
+        <div class="vp-row"><span class="vp-name">Rocco Reitz</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:70px;"></div><span class="vp-val">3</span></div></div>
+        <div class="vp-row"><span class="vp-name">Said El Mala</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:46px;"></div><span class="vp-val">2</span></div></div>
+        <div class="vp-row"><span class="vp-name">Nnamdi Collins</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:46px;"></div><span class="vp-val">2</span></div></div>
+        <div class="vp-row"><span class="vp-name">Ch. Baumgartner</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:46px;"></div><span class="vp-val">2</span></div></div>
+        <div class="vp-row"><span class="vp-name">Arjon Ibrahimović</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:46px;"></div><span class="vp-val">2</span></div></div>
+      </div>
+      <!-- Top 5 Market Value -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Top 5 Market Value</div>
+        <div class="vp-row"><span class="vp-name">Can Uzun</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:80px;background:#1a3461;"></div><span class="vp-val">40,154</span></div></div>
+        <div class="vp-row"><span class="vp-name">J. Burkardt</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:55px;background:#1a3461;"></div><span class="vp-val">28,173</span></div></div>
+        <div class="vp-row"><span class="vp-name">Ritsu Dōan</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:54px;background:#1a3461;"></div><span class="vp-val">27,191</span></div></div>
+        <div class="vp-row"><span class="vp-name">Nnamdi Collins</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:46px;background:#1a3461;"></div><span class="vp-val">23,821</span></div></div>
+        <div class="vp-row"><span class="vp-name">L. Querfeld</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:45px;background:#1a3461;"></div><span class="vp-val">23,150</span></div></div>
+      </div>
+      <!-- Top 5 Standings -->
+      <div style="padding-left:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Top 5 Standings</div>
+        <table class="standings-tbl">
+          <thead><tr><th></th><th>R</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Diff</th></tr></thead>
+          <tbody>
+            <tr><td>Bayern Munich</td><td>1</td><td>18</td><td>5</td><td>3</td><td>0</td><td>27</td><td>8</td><td class="diff-pos">19</td></tr>
+            <tr><td>Borussia Dortmund</td><td>2</td><td>18</td><td>5</td><td>3</td><td>0</td><td>14</td><td>6</td><td class="diff-pos">8</td></tr>
+            <tr><td>SC Freiburg</td><td>3</td><td>16</td><td>5</td><td>1</td><td>2</td><td>18</td><td>10</td><td class="diff-pos">8</td></tr>
+            <tr><td>RB Leipzig</td><td>4</td><td>15</td><td>5</td><td>0</td><td>3</td><td>22</td><td>11</td><td class="diff-pos">11</td></tr>
+            <tr><td>Werder Bremen</td><td>5</td><td>15</td><td>4</td><td>3</td><td>1</td><td>17</td><td>14</td><td class="diff-pos">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOUTING STATS -->
+  <div class="section-hdr">Scouting Stats</div>
+  <div class="g3 mb-20">
+    <div class="card">
+      <div class="card-title">Scouting Rate per Team</div>
+      <div style="height:280px;position:relative;"><canvas id="scoutingRateChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Year of Birth</div>
+      <div class="flex gap-12 mb-8" style="font-size:11px;">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#1a3461;border-radius:1px;display:inline-block;"></span>Players Scouted</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#74b3f0;border-radius:1px;display:inline-block;"></span>Players Not Scouted</span>
+      </div>
+      <div style="height:260px;position:relative;"><canvas id="yearOfBirthChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Reports per Scout Sep, 2026 to Nov, 2026</div>
+      <div style="height:260px;display:flex;align-items:center;justify-content:center;color:#6a6d70;font-size:12px;">No data is available for the chart to render.</div>
+    </div>
+  </div>
+
+  <!-- MATCH STATS -->
+  <div class="section-hdr">Match Stats</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:#1a3461;margin-bottom:8px;">Top 10 Goals</div>
+      <div style="height:260px;position:relative;"><canvas id="goalsChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:#1a3461;margin-bottom:8px;">Top 10 Expected Goals (xG)</div>
+      <div style="height:260px;position:relative;"><canvas id="xgChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:#1a3461;margin-bottom:8px;">Top 10 Assists</div>
+      <div style="height:260px;position:relative;"><canvas id="assistsChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:#1a3461;margin-bottom:8px;">Top 10 Max Speed</div>
+      <div style="height:260px;display:flex;align-items:center;justify-content:center;color:#6a6d70;font-size:11px;">No data is available for the chart to render.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:#1a3461;margin-bottom:8px;">Top 10 Total Distance (km)</div>
+      <div style="height:260px;position:relative;"><canvas id="distanceChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: SCOUTING SHORTLIST -->
+<div id="page-scouting-shortlist" class="page">
+
+  <!-- OVERVIEW -->
+  <div class="section-hdr">Overview</div>
+  <div class="overview-card mb-16">
+    <div style="display:grid;grid-template-columns:180px 220px 180px 200px 200px;gap:0;align-items:start;">
+      <!-- Shortlist Facts -->
+      <div style="border-right:1px solid #e5e5e5;padding-right:20px;margin-right:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Shortlist Facts</div>
+        <div style="text-align:center;"><div class="text-xs text-muted">Total Player Count</div><div style="font-size:22px;font-weight:700;color:#1a3461;">23</div></div>
+        <div style="text-align:center;margin-top:6px;"><div class="text-xs text-muted">Age</div><div style="font-size:18px;font-weight:700;color:#1a3461;">⌀ 21,5</div></div>
+        <div style="text-align:center;margin-top:6px;"><div class="text-xs text-muted">Market Value</div><div style="font-size:18px;font-weight:700;color:#1a3461;">⌀ 21,28 m</div></div>
+      </div>
+      <!-- Most Valuable -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Most valuable Players (Top 5)</div>
+        <div class="vp-row"><span class="vp-name">Yan Diomande</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:80px;"></div><span class="vp-val">70,6</span></div></div>
+        <div class="vp-row"><span class="vp-name">Johan Manza…</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:72px;"></div><span class="vp-val">65,5</span></div></div>
+        <div class="vp-row"><span class="vp-name">Can Uzun</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:44px;"></div><span class="vp-val">40,2</span></div></div>
+        <div class="vp-row"><span class="vp-name">Lennart Karl</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:40px;"></div><span class="vp-val">36,8</span></div></div>
+        <div class="vp-row"><span class="vp-name">Luka Vušković</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:38px;"></div><span class="vp-val">35,2</span></div></div>
+        <div class="text-xs text-muted mt-4">in Mio</div>
+      </div>
+      <!-- Quarter of Birth -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Player's Quarter of Birth</div>
+        <div class="vp-row"><span style="width:30px;font-size:12px;">Q1</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:60px;"></div><span class="vp-val">6</span></div></div>
+        <div class="vp-row"><span style="width:30px;font-size:12px;">Q2</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:70px;"></div><span class="vp-val">7</span></div></div>
+        <div class="vp-row"><span style="width:30px;font-size:12px;">Q3</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:50px;"></div><span class="vp-val">5</span></div></div>
+        <div class="vp-row"><span style="width:30px;font-size:12px;">Q4</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:50px;"></div><span class="vp-val">5</span></div></div>
+      </div>
+      <!-- Nationality -->
+      <div style="border-right:1px solid #e5e5e5;padding:0 20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Player's Nationality (Top 5)</div>
+        <div class="vp-row"><span class="vp-name">Germany</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:80px;background:#1a3461;"></div><span class="vp-val">16</span></div></div>
+        <div class="vp-row"><span class="vp-name">Côte d'Ivoire</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:10px;background:#1a3461;"></div><span class="vp-val">1</span></div></div>
+        <div class="vp-row"><span class="vp-name">Croatia</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:10px;background:#1a3461;"></div><span class="vp-val">1</span></div></div>
+        <div class="vp-row"><span class="vp-name">Poland</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:10px;background:#1a3461;"></div><span class="vp-val">1</span></div></div>
+        <div class="vp-row"><span class="vp-name">Turkey</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:10px;background:#1a3461;"></div><span class="vp-val">1</span></div></div>
+      </div>
+      <!-- Club Top 5 -->
+      <div style="padding-left:20px;">
+        <div class="text-sm fw-600 text-dark mb-8">Player's Club (Top 5)</div>
+        <div class="vp-row"><span class="vp-name">Eintracht Fran…</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:40px;background:#1a3461;"></div><span class="vp-val">4</span></div></div>
+        <div class="vp-row"><span class="vp-name">RB Leipzig</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:30px;background:#1a3461;"></div><span class="vp-val">3</span></div></div>
+        <div class="vp-row"><span class="vp-name">Bayern Munich</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:20px;background:#1a3461;"></div><span class="vp-val">2</span></div></div>
+        <div class="vp-row"><span class="vp-name">1. FC Köln</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:20px;background:#1a3461;"></div><span class="vp-val">2</span></div></div>
+        <div class="vp-row"><span class="vp-name">VfB Stuttgart</span><div class="vp-bar-wrap"><div class="vp-bar" style="width:20px;background:#1a3461;"></div><span class="vp-val">2</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORTLIST + MATCH STATS -->
+  <div class="g2">
+    <!-- Shortlist Table -->
+    <div class="card">
+      <div class="card-title">Scouting Shortlist Players</div>
+      <div class="scroll-tbl-wrap">
+        <table class="dtbl">
+          <thead>
+            <tr><th>Position</th><th>Player</th><th>Player's current team</th><th>Birthdate</th><th>Current Scouting Status</th><th style="text-align:right;">Market Value</th></tr>
+          </thead>
+          <tbody>
+            <tr style="background:#f0f4fb;"><td colspan="5" class="fw-600 text-dark">Defense</td><td style="text-align:right;" class="fw-600">117,27</td></tr>
+            <tr><td></td><td class="lnk">Finn Jeltsch</td><td>VfB Stuttgart</td><td>17.07.2006</td><td><span class="badge bdg-green">70 Extraordinary</span></td><td style="text-align:right;">33,01</td></tr>
+            <tr><td></td><td class="lnk">Nnamdi Collins</td><td>Eintracht Frankfurt</td><td>10.01.2004</td><td><span class="badge bdg-gray">99 Not relevant</span></td><td style="text-align:right;">23,82</td></tr>
+            <tr><td></td><td class="lnk">Jan Bürger</td><td>PEC Zwolle</td><td>10.03.2007</td><td><span class="badge bdg-blue">10 Recommendation</span></td><td style="text-align:right;">1,05</td></tr>
+            <tr><td></td><td class="lnk">Karim Coulibaly</td><td>Racing Strasbourg</td><td>23.05.2007</td><td><span class="badge bdg-blue">10 Recommendation</span></td><td style="text-align:right;">8,51</td></tr>
+            <tr><td></td><td class="lnk">Max Finkgräfe</td><td>RB Leipzig</td><td>27.03.2004</td><td><span class="badge bdg-blue">10 Recommendation</span></td><td style="text-align:right;">5,82</td></tr>
+            <tr><td></td><td class="lnk">Luka Vušković</td><td>Brighton &amp; Hove Albion</td><td>24.02.2007</td><td><span class="badge bdg-yellow">50 Follow Player</span></td><td style="text-align:right;">35,20</td></tr>
+            <tr style="background:#f0f4fb;"><td colspan="5" class="fw-600 text-dark">Midfield</td><td style="text-align:right;" class="fw-600">180,33</td></tr>
+            <tr><td></td><td class="lnk">Rocco Reitz</td><td>RB Leipzig</td><td>29.05.2002</td><td><span class="badge bdg-yellow">50 Follow Player</span></td><td style="text-align:right;">16,64</td></tr>
+            <tr><td></td><td class="lnk">Lennart Karl</td><td>Bayern Munich</td><td>22.02.2008</td><td><span class="badge bdg-green">70 Extraordinary</span></td><td style="text-align:right;">36,77</td></tr>
+            <tr><td></td><td class="lnk">Johan Manzambi</td><td>Aston Villa</td><td>14.10.2005</td><td><span class="badge bdg-dark">80 Put under contract</span></td><td style="text-align:right;">65,50</td></tr>
+            <tr><td></td><td class="lnk">Can Uzun</td><td>Eintracht Frankfurt</td><td>11.11.2005</td><td><span class="badge bdg-green">70 Extraordinary</span></td><td style="text-align:right;">40,15</td></tr>
+            <tr><td></td><td class="lnk">Assan Ouédraogo</td><td>RB Leipzig</td><td>09.05.2006</td><td><span class="badge bdg-green">70 Extraordinary</span></td><td style="text-align:right;">21,26</td></tr>
+            <tr style="background:#f0f4fb;"><td colspan="5" class="fw-600 text-dark">Forward</td><td style="text-align:right;" class="fw-600">166,97</td></tr>
+            <tr><td></td><td class="lnk">Ragnar Ache</td><td>1. FC Köln</td><td>28.07.1998</td><td></td><td style="text-align:right;">7,55</td></tr>
+            <tr><td></td><td class="lnk">Said El Mala</td><td>1. FC Köln</td><td>26.08.2006</td><td><span class="badge bdg-yellow">50 Follow Player</span></td><td style="text-align:right;">15,26</td></tr>
+            <tr><td></td><td class="lnk">Yan Diomande</td><td>Real Madrid</td><td>14.11.2006</td><td><span class="badge bdg-green">70 Extraordinary</span></td><td style="text-align:right;">70,65</td></tr>
+            <tr><td></td><td class="lnk">Jakub Kamiński</td><td>SL Benfica</td><td>05.06.2002</td><td><span class="badge bdg-yellow">50 Follow Player</span></td><td style="text-align:right;">16,75</td></tr>
+            <tr style="background:#f0f4fb;"><td colspan="5" class="fw-600 text-dark">Goal</td><td style="text-align:right;" class="fw-600">24,90</td></tr>
+            <tr><td></td><td class="lnk">Dennis Seimen</td><td>VfB Stuttgart</td><td>01.12.2005</td><td><span class="badge bdg-blue">10 Recommendation</span></td><td style="text-align:right;">1,46</td></tr>
+            <tr><td></td><td class="lnk">Noah Atubolu</td><td>Eintracht Frankfurt</td><td>25.05.2002</td><td><span class="badge bdg-yellow">50 Follow Player</span></td><td style="text-align:right;">21,68</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Match Statistics (shortlist) -->
+    <div>
+      <div class="flex justify-between items-center mb-8">
+        <div class="card-title" style="margin-bottom:0;">Match Statistics</div>
+        <div style="border:1px solid #e5e5e5;border-radius:4px;padding:3px 10px;font-size:11px;color:#0a6ed1;cursor:pointer;">Match date 07.09.2026 to 06.11.2026 ▾</div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Minutes Played</div>
+          <div style="height:280px;position:relative;"><canvas id="shortlistMinsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Goals Scored</div>
+          <div style="height:280px;position:relative;"><canvas id="shortlistGoalsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Assists</div>
+          <div style="height:200px;position:relative;"><canvas id="shortlistAssistsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cards</div>
+          <div style="height:200px;position:relative;"><canvas id="shortlistCardsChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: CONTRACT PAYMENTS -->
+<div id="page-contract-payments" class="page">
+
+  <!-- QUICK INSIGHTS -->
+  <div class="section-hdr">Quick Insights <span class="text-muted fw-600" style="font-size:12px;margin-left:6px;">Season 26/27</span></div>
+
+  <div class="overview-card mb-16">
+    <div style="display:grid;grid-template-columns:auto 220px 220px 1fr 150px 180px 160px 160px;gap:0;align-items:start;">
+      <div class="avatar av-lg" style="background:#0a6ed1;margin-right:16px;">CJ</div>
+      <!-- Player Info -->
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Players information</div>
+        <table style="font-size:12px;border-collapse:collapse;">
+          <tr><td style="color:#6a6d70;padding-right:8px;">Date of Birth:</td><td class="fw-600">14.07.1992</td></tr>
+          <tr><td style="color:#6a6d70;">Age:</td><td class="fw-600">34.3</td></tr>
+          <tr><td style="color:#6a6d70;">Team:</td><td class="fw-600">SAP United</td></tr>
+          <tr><td style="color:#6a6d70;">Nationality:</td><td class="fw-600">German</td></tr>
+        </table>
+      </div>
+      <!-- Team Assignments -->
+      <div>
+        <div class="text-sm fw-600 text-dark mb-8">Team Assignments</div>
+        <table class="dtbl" style="font-size:11px;">
+          <thead><tr><th>Start Date</th><th>End Date</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>05.07.2023</td><td>30.06.2027</td><td>SAP United</td></tr>
+            <tr><td>01.01.2020</td><td>31.12.2023</td><td>Germany</td></tr>
+            <tr><td>01.01.2016</td><td>04.07.2023</td><td>Bor. Mönchengladbach</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Total Payments -->
+      <div style="border-left:1px solid #e5e5e5;padding:0 20px;" class="text-center">
+        <div class="text-sm fw-600 text-dark mb-4" style="display:flex;align-items:center;gap:4px;">💰 Total Payments</div>
+        <div class="text-xs text-muted">in Million EUR</div>
+        <div style="font-size:22px;font-weight:700;color:#1a3461;">€3,69 <span style="font-size:14px;font-weight:400;">Million</span></div>
+      </div>
+      <!-- Base Salary -->
+      <div style="border-left:1px solid #e5e5e5;padding:0 20px;" class="text-center">
+        <div class="text-sm fw-600 text-dark mb-4">Base Salary (Total)</div>
+        <div class="text-xs text-muted">in Million EUR</div>
+        <div style="font-size:22px;font-weight:700;color:#1a3461;">€2,96 <span style="font-size:14px;font-weight:400;">Million</span></div>
+      </div>
+      <!-- Bonus Total -->
+      <div style="border-left:1px solid #e5e5e5;padding:0 20px;" class="text-center">
+        <div class="text-sm fw-600 text-dark mb-4">Bonus (Total)</div>
+        <div class="text-xs text-muted">in Million EUR</div>
+        <div style="font-size:22px;font-weight:700;color:#1a3461;">€0,40 <span style="font-size:14px;font-weight:400;">Million</span></div>
+      </div>
+      <!-- Allowance Total -->
+      <div style="border-left:1px solid #e5e5e5;padding:0 20px;" class="text-center">
+        <div class="text-sm fw-600 text-dark mb-4">Allowance (Total)</div>
+        <div style="font-size:22px;font-weight:700;color:#1a3461;">–</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT OVERVIEW -->
+  <div class="section-hdr">Payment Overview</div>
+
+  <div class="season-tabs mb-0">
+    <div class="stab">2025/26</div>
+    <div class="stab active">2024/25</div>
+  </div>
+
+  <div class="card">
+    <div class="pay-wrap">
+      <table class="pay-tbl">
+        <thead>
+          <tr>
+            <th></th>
+            <th><span class="header-cell">07 (2024) ›</span></th>
+            <th><span class="header-cell">08 (2024) ›</span></th>
+            <th><span class="header-cell">09 (2024) ›</span></th>
+            <th><span class="header-cell">10 (2024) ›</span></th>
+            <th><span class="header-cell">11 (2024) ›</span></th>
+            <th><span class="header-cell">12 (2024) ›</span></th>
+            <th><span class="header-cell">01 (2025) ›</span></th>
+            <th><span class="header-cell">02 (2025) ›</span></th>
+            <th><span class="header-cell">03 (2025) ›</span></th>
+            <th><span class="header-cell">04 (2025) ›</span></th>
+            <th><span class="header-cell">05 (2025) ›</span></th>
+            <th><span class="header-cell">06 (2025)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="totals"><td>Totals</td><td>110.000,00</td><td>122.000,00</td><td>110.000,00</td><td>123.000,00</td><td>124.500,00</td><td>110.000,00</td><td>114.500,00</td><td>110.000,00</td><td>114.500,00</td><td>122.500,00</td><td>125.500,00</td><td>110.000,00</td></tr>
+          <tr><td>Base Salary</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td><td>100.000,00</td></tr>
+          <tr><td>Base Salary Increase (after 20 Matches)</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td><td>10.000,00</td></tr>
+          <tr><td>Starting Lineup Bonus</td><td>–</td><td>5.000,00</td><td>0,00</td><td>5.000,00</td><td>5.000,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>5.000,00</td><td>–</td></tr>
+          <tr><td>Played &gt; 45 Min – Bonus</td><td>–</td><td>5.000,00</td><td>0,00</td><td>5.000,00</td><td>7.500,00</td><td>0,00</td><td>2.500,00</td><td>0,00</td><td>2.500,00</td><td>7.500,00</td><td>7.500,00</td><td>–</td></tr>
+          <tr><td>Win Participation Bonus</td><td>–</td><td>2.000,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>2.000,00</td><td>0,00</td><td>2.000,00</td><td>4.000,00</td><td>0,00</td><td>–</td></tr>
+          <tr><td>Draw Participation Bonus</td><td>–</td><td>0,00</td><td>0,00</td><td>1.000,00</td><td>2.000,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>1.000,00</td><td>1.000,00</td><td>–</td></tr>
+          <tr><td>Goal-Bonus</td><td>–</td><td>0,00</td><td>0,00</td><td>2.000,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>2.000,00</td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ PAGE: TRAINING OVERVIEW -->
+<div id="page-training" class="page">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-card-label">Training Units</div>
+      <div class="kpi-card-value">31 <span class="kpi-card-unit">sessions</span></div>
+      <div class="kpi-card-trend kpi-trend-up">▲ 3 vs last month</div>
+      <div class="kpi-card-bar"><div class="kpi-card-bar-fill" style="width:78%;"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Total Hours</div>
+      <div class="kpi-card-value">36.4 <span class="kpi-card-unit">hrs</span></div>
+      <div class="kpi-card-trend kpi-trend-up">▲ 2.1 vs last month</div>
+      <div class="kpi-card-bar"><div class="kpi-card-bar-fill" style="width:72%;background:#107e3e;"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Participation Rate</div>
+      <div class="kpi-card-value">82 <span class="kpi-card-unit">%</span></div>
+      <div class="kpi-card-trend kpi-trend-dn">▼ 4% vs last month</div>
+      <div class="kpi-card-bar"><div class="kpi-card-bar-fill" style="width:82%;background:#e9730c;"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Avg Intensity</div>
+      <div class="kpi-card-value">65 <span class="kpi-card-unit">/ 100</span></div>
+      <div class="kpi-card-trend kpi-trend-nt">— stable</div>
+      <div class="kpi-card-bar"><div class="kpi-card-bar-fill" style="width:65%;background:#8e24aa;"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card-label">Squad Available</div>
+      <div class="kpi-card-value">26 <span class="kpi-card-unit">/ 38</span></div>
+      <div class="kpi-card-trend kpi-trend-dn">▼ 12 unavailable</div>
+      <div class="kpi-card-bar"><div class="kpi-card-bar-fill" style="width:68%;background:#bb0000;"></div></div>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT: Charts + Joule Panel -->
+  <div class="training-layout">
+
+    <!-- LEFT: Main Content -->
+    <div class="training-main">
+
+      <!-- Week Filter -->
+      <div class="card" style="padding:0 16px;">
+        <div class="week-tabs" style="border-bottom:none;padding-top:12px;">
+          <div class="week-tab">CW 44</div>
+          <div class="week-tab">CW 45</div>
+          <div class="week-tab">CW 46</div>
+          <div class="week-tab active">CW 47</div>
+          <div class="week-tab">CW 48 (Current)</div>
+        </div>
+      </div>
+
+      <!-- Training Load Chart -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;">Weekly Training Load — ATL vs CTL (12 Weeks)</div>
+        <div class="flex gap-12 mb-12" style="font-size:11px;align-items:center;">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:3px;background:#0070f2;border-radius:2px;display:inline-block;"></span> ATL (Acute Load)</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:3px;background:#A100C2;border-radius:2px;display:inline-block;"></span> CTL (Chronic Load)</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:rgba(0,112,242,.12);border-radius:2px;display:inline-block;"></span> Session Load (AU)</span>
+        </div>
+        <div style="height:220px;position:relative;"><canvas id="trainingLoadChart"></canvas></div>
+      </div>
+
+      <!-- 2-col: Intensity Distribution + Objectives -->
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Session Type Distribution</div>
+          <div style="height:180px;position:relative;"><canvas id="sessionTypeChart"></canvas></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:10px;">
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;background:#0070f2;border-radius:1px;display:inline-block;"></span>AT – Athletic (38%)</span>
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;background:#8e24aa;border-radius:1px;display:inline-block;"></span>TA – Tactical (32%)</span>
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;background:#107e3e;border-radius:1px;display:inline-block;"></span>TE – Technical (20%)</span>
+            <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;background:#e9730c;border-radius:1px;display:inline-block;"></span>Recovery (10%)</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Intensity by Day of Week</div>
+          <div style="height:200px;position:relative;"><canvas id="intensityByDayChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Player Attendance Table -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Player Attendance — CW 47</div>
+        <div style="overflow-x:auto;">
+          <table class="attend-tbl">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Position</th>
+                <th style="text-align:center;">Mon</th>
+                <th style="text-align:center;">Tue</th>
+                <th style="text-align:center;">Wed</th>
+                <th style="text-align:center;">Thu</th>
+                <th style="text-align:center;">Fri</th>
+                <th>Attendance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="fw-600">Alexandre Fournier</td><td style="color:#54698d;">FW</td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:100%;background:#107e3e;"></div></div><span style="font-size:10px;color:#107e3e;">100%</span></td><td><span class="st-pill st-te">Fit</span></td></tr>
+              <tr><td class="fw-600">David Sane</td><td style="color:#54698d;">MF</td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:80%;background:#107e3e;"></div></div><span style="font-size:10px;color:#107e3e;">80%</span></td><td><span class="st-pill st-at">Fit</span></td></tr>
+              <tr><td class="fw-600">Michael Steinhaus</td><td style="color:#54698d;">MF</td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:100%;background:#107e3e;"></div></div><span style="font-size:10px;color:#107e3e;">100%</span></td><td><span class="st-pill st-te">Fit</span></td></tr>
+              <tr><td class="fw-600">Akeem Gonzales</td><td style="color:#54698d;">FW</td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:60%;background:#e9730c;"></div></div><span style="font-size:10px;color:#e9730c;">60%</span></td><td><span class="st-pill st-rec">Limited</span></td></tr>
+              <tr><td class="fw-600">Leon Hartmann</td><td style="color:#54698d;">DF</td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:0%;background:#bb0000;"></div></div><span style="font-size:10px;color:#bb0000;">0%</span></td><td><span class="st-pill st-match">Injured</span></td></tr>
+              <tr><td class="fw-600">Felix Nyarko</td><td style="color:#54698d;">FW</td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-red"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:30%;background:#bb0000;"></div></div><span style="font-size:10px;color:#bb0000;">20%</span></td><td><span class="st-pill st-match">Ankle</span></td></tr>
+              <tr><td class="fw-600">Naba Mensah</td><td style="color:#54698d;">DF</td><td style="text-align:center;"><span class="avail-dot avail-orange"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:80%;background:#107e3e;"></div></div><span style="font-size:10px;color:#107e3e;">80%</span></td><td><span class="st-pill st-at">Fit</span></td></tr>
+              <tr><td class="fw-600">Dieter Knorr</td><td style="color:#54698d;">MF</td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td style="text-align:center;"><span class="avail-dot avail-green"></span></td><td><div class="attend-mini"><div class="attend-mini-fill" style="width:100%;background:#107e3e;"></div></div><span style="font-size:10px;color:#107e3e;">100%</span></td><td><span class="st-pill st-te">Fit</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Joule Training Panel -->
+    <div class="tj-panel">
+      <div class="tj-header">
+        <div class="tj-header-row">
+          <div class="tj-logo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 8.5H21L15.5 12.5L17.5 19L12 15L6.5 19L8.5 12.5L3 8.5H9.5L12 2Z" fill="#fff" opacity=".9"/></svg>
+          </div>
+          <div>
+            <div class="tj-title-text">Joule</div>
+            <div class="tj-title-sub">Training Intelligence</div>
+          </div>
+        </div>
+        <div class="tj-chips">
+          <div class="tj-chip" onclick="tjPrompt('Who is at risk of overtraining?')">Overtraining risk</div>
+          <div class="tj-chip" onclick="tjPrompt('Show low-attendance players')">Attendance gaps</div>
+          <div class="tj-chip" onclick="tjPrompt('Recommend training focus for next week')">Next week plan</div>
+          <div class="tj-chip" onclick="tjPrompt('Injury prevention recommendations')">Injury prevention</div>
+        </div>
+      </div>
+
+      <div class="tj-msgs" id="tjMsgs">
+
+        <!-- Welcome -->
+        <div class="tj-msg">
+          <div class="tj-av tj-av-ai">J</div>
+          <div class="tj-bubble tj-ai">
+            <strong style="color:#1d2d3e;">Training Intelligence ready.</strong><br>
+            I'm monitoring squad load, attendance, and fitness data for Season 25/26. Ask me anything about training load, recovery, or player readiness.
+          </div>
+        </div>
+
+        <!-- Proactive alert -->
+        <div class="tj-msg">
+          <div class="tj-av tj-av-ai">J</div>
+          <div class="tj-bubble tj-ai">
+            <div style="font-weight:600;color:#bb0000;margin-bottom:5px;">⚠ 2 Active Alerts</div>
+            <div style="margin-bottom:4px;">• <strong>Akeem Gonzales</strong> — ATL/CTL ratio 1.42 <span class="tj-pill tj-pill-red">High risk</span></div>
+            <div>• <strong>Felix Nyarko</strong> — 3rd week of reduced load. Return date uncertain <span class="tj-pill tj-pill-orange">Monitor</span></div>
+          </div>
+        </div>
+
+        <!-- User Q1 -->
+        <div class="tj-msg tj-user">
+          <div class="tj-av tj-av-user">ME</div>
+          <div class="tj-bubble tj-user">What is the squad's current overtraining risk?</div>
+        </div>
+
+        <!-- AI A1 -->
+        <div class="tj-msg">
+          <div class="tj-av tj-av-ai">J</div>
+          <div class="tj-bubble tj-ai">
+            <div style="font-weight:600;color:#1d2d3e;margin-bottom:6px;">Squad Load Risk Assessment</div>
+            <div style="font-size:11px;margin-bottom:3px;display:flex;justify-content:space-between;border-bottom:1px solid #e0e3e8;padding-bottom:3px;"><span style="font-weight:600;color:#54698d;">Player</span><span style="font-weight:600;color:#54698d;">ATL:CTL</span><span style="font-weight:600;color:#54698d;">Risk</span></div>
+            <div style="font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;padding:2px 0;"><span>A. Gonzales</span><span>1.42</span><span class="tj-pill tj-pill-red">High</span></div>
+            <div style="font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;padding:2px 0;"><span>M. Steinhaus</span><span>1.28</span><span class="tj-pill tj-pill-orange">Moderate</span></div>
+            <div style="font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;padding:2px 0;"><span>D. Knorr</span><span>1.19</span><span class="tj-pill tj-pill-orange">Moderate</span></div>
+            <div style="font-size:11px;margin-bottom:4px;display:flex;justify-content:space-between;padding:2px 0;"><span>A. Fournier</span><span>1.05</span><span class="tj-pill tj-pill-green">Optimal</span></div>
+            <div style="font-size:11px;color:#54698d;">Recommended: reduce Gonzales load by 20% this week.</div>
+          </div>
+        </div>
+
+        <!-- User Q2 -->
+        <div class="tj-msg tj-user">
+          <div class="tj-av tj-av-user">ME</div>
+          <div class="tj-bubble tj-user">Recommend focus for next week's training block</div>
+        </div>
+
+        <!-- AI A2 -->
+        <div class="tj-msg">
+          <div class="tj-av tj-av-ai">J</div>
+          <div class="tj-bubble tj-ai">
+            <div style="font-weight:600;color:#1d2d3e;margin-bottom:6px;">CW 48 Training Recommendation</div>
+            <div style="margin-bottom:4px;font-size:11px;"><span class="tj-pill tj-pill-blue">Mon–Tue</span> <strong>Recovery + Light TE</strong> — post-match regeneration, ball work at &lt;60% intensity</div>
+            <div style="margin-bottom:4px;font-size:11px;"><span class="tj-pill tj-pill-purple">Wed</span> <strong>Tactical block</strong> — set pieces and pressing triggers. Full squad except Hartmann &amp; Nyarko</div>
+            <div style="margin-bottom:4px;font-size:11px;"><span class="tj-pill tj-pill-blue">Thu</span> <strong>High intensity AT</strong> — speed/strength. Restrict Gonzales to 70%</div>
+            <div style="font-size:11px;"><span class="tj-pill tj-pill-green">Fri</span> <strong>Pre-match activation</strong> — 45 min, low volume</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="tj-input-wrap">
+        <input type="text" class="tj-input" id="tjInput" placeholder="Ask about training…" onkeydown="if(event.key==='Enter')tjSend()"/>
+        <button class="tj-send" onclick="tjSend()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSION LOG -->
+  <div class="section-hdr">Training Session Log — Last 10 Sessions</div>
+  <div class="card">
+    <div style="overflow-x:auto;">
+      <table class="session-tbl">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Day</th>
+            <th>Type</th>
+            <th>Focus</th>
+            <th>Duration</th>
+            <th>Participants</th>
+            <th>Avg RPE</th>
+            <th>Load (AU)</th>
+            <th>Coach</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>25.11.2026</td><td style="color:#54698d;">Wed</td><td><span class="st-pill st-ta">TA – Tactical</span></td><td>Pressing triggers &amp; transitions</td><td>90 min</td><td>29 / 38</td><td style="font-weight:600;">7.2</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:85%;background:#0070f2;"></div></div><span class="load-badge load-high" style="font-size:9px;">648</span></div></td><td>K. Fischer</td></tr>
+          <tr><td>24.11.2026</td><td style="color:#54698d;">Tue</td><td><span class="st-pill st-at">AT – Athletic</span></td><td>Speed endurance intervals</td><td>75 min</td><td>31 / 38</td><td style="font-weight:600;">7.8</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:92%;background:#0070f2;"></div></div><span class="load-badge load-high" style="font-size:9px;">585</span></div></td><td>K. Fischer</td></tr>
+          <tr><td>22.11.2026</td><td style="color:#54698d;">Sun</td><td><span class="st-pill st-rec">Recovery</span></td><td>Regeneration / Pool session</td><td>45 min</td><td>26 / 38</td><td style="font-weight:600;">3.1</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:28%;background:#107e3e;"></div></div><span class="load-badge load-low" style="font-size:9px;">140</span></div></td><td>M. Weber</td></tr>
+          <tr><td>21.11.2026</td><td style="color:#54698d;">Sat</td><td><span class="st-pill st-match">Match Day</span></td><td>Bundesliga MD 34 — vs Hamburger SV</td><td>90 min</td><td>18 / 38</td><td style="font-weight:600;">8.4</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:100%;background:#bb0000;"></div></div><span class="load-badge load-high" style="font-size:9px;">756</span></div></td><td>—</td></tr>
+          <tr><td>20.11.2026</td><td style="color:#54698d;">Fri</td><td><span class="st-pill st-at">AT – Athletic</span></td><td>Pre-match activation</td><td>40 min</td><td>32 / 38</td><td style="font-weight:600;">4.2</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:30%;background:#107e3e;"></div></div><span class="load-badge load-low" style="font-size:9px;">168</span></div></td><td>K. Fischer</td></tr>
+          <tr><td>19.11.2026</td><td style="color:#54698d;">Thu</td><td><span class="st-pill st-te">TE – Technical</span></td><td>Finishing &amp; set pieces</td><td>80 min</td><td>30 / 38</td><td style="font-weight:600;">6.1</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:62%;background:#107e3e;"></div></div><span class="load-badge load-med" style="font-size:9px;">488</span></div></td><td>T. Bauer</td></tr>
+          <tr><td>18.11.2026</td><td style="color:#54698d;">Wed</td><td><span class="st-pill st-ta">TA – Tactical</span></td><td>Defensive shape vs high press</td><td>95 min</td><td>28 / 38</td><td style="font-weight:600;">7.0</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:80%;background:#0070f2;"></div></div><span class="load-badge load-high" style="font-size:9px;">665</span></div></td><td>K. Fischer</td></tr>
+          <tr><td>17.11.2026</td><td style="color:#54698d;">Tue</td><td><span class="st-pill st-at">AT – Athletic</span></td><td>High-intensity running drills</td><td>70 min</td><td>33 / 38</td><td style="font-weight:600;">7.5</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:78%;background:#0070f2;"></div></div><span class="load-badge load-high" style="font-size:9px;">525</span></div></td><td>K. Fischer</td></tr>
+          <tr><td>15.11.2026</td><td style="color:#54698d;">Sun</td><td><span class="st-pill st-rec">Recovery</span></td><td>Bike recovery + mobility</td><td>40 min</td><td>24 / 38</td><td style="font-weight:600;">2.8</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:22%;background:#107e3e;"></div></div><span class="load-badge load-low" style="font-size:9px;">112</span></div></td><td>M. Weber</td></tr>
+          <tr><td>14.11.2026</td><td style="color:#54698d;">Sat</td><td><span class="st-pill st-match">Match Day</span></td><td>Bundesliga MD 33 — vs RB Leipzig</td><td>90 min</td><td>18 / 38</td><td style="font-weight:600;">8.6</td><td><div class="load-bar-wrap"><div class="load-bar"><div class="load-bar-fill" style="width:100%;background:#bb0000;"></div></div><span class="load-badge load-high" style="font-size:9px;">774</span></div></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================================================================ PAGE: JOULE AI ASSISTANT -->
+<div id="page-joule" class="page">
+
+  <!-- JOULE HEADER -->
+  <div class="joule-header">
+    <div class="joule-logo">
+      <div class="joule-logo-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L14.5 8.5H21L15.5 12.5L17.5 19L12 15L6.5 19L8.5 12.5L3 8.5H9.5L12 2Z" fill="#fff" opacity=".9"/>
+          <circle cx="12" cy="12" r="3" fill="#fff" opacity=".6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="joule-logo-text">Joule</div>
+        <div class="joule-logo-sub">SAP AI Copilot — Sports Intelligence</div>
+      </div>
+      <div class="joule-thinking">
+        <div class="joule-dot"></div><div class="joule-dot"></div><div class="joule-dot"></div>
+        <span style="font-size:11px;">Ready to assist</span>
+      </div>
+    </div>
+    <div class="joule-chips">
+      <div class="joule-chip" onclick="jouleAddPrompt('Who are the top performing players this season?')">Top performers</div>
+      <div class="joule-chip" onclick="jouleAddPrompt('Show contracts expiring within 6 months')">Expiring contracts</div>
+      <div class="joule-chip" onclick="jouleAddPrompt('Summarize injury report for current month')">Injury report</div>
+      <div class="joule-chip" onclick="jouleAddPrompt('Which scouted players have a market value above 30M?')">Scouting insights</div>
+      <div class="joule-chip" onclick="jouleAddPrompt('What is our current squad salary breakdown?')">Salary analysis</div>
+      <div class="joule-chip" onclick="jouleAddPrompt('Analyze last match performance vs Hamburger SV')">Last match</div>
+    </div>
+  </div>
+
+  <!-- JOULE LAYOUT: Chat + Sidebar -->
+  <div class="joule-layout">
+
+    <!-- CHAT PANEL -->
+    <div class="joule-chat">
+      <div class="joule-chat-msgs" id="jouleMsgs">
+
+        <!-- Welcome message -->
+        <div class="joule-msg">
+          <div class="joule-avatar joule-av-ai">J</div>
+          <div class="joule-bubble assistant">
+            <div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Hello! I'm Joule, your SAP AI Copilot.</div>
+            I have access to your SAP United sports management data across all modules — player profiles, contracts, training, scouting, medical, and financials.<br><br>
+            How can I help you today? You can ask me about player performance, expiring contracts, injury risks, scouting targets, or anything else related to <strong>Season 25/26</strong>.
+          </div>
+        </div>
+
+        <!-- User question 1 -->
+        <div class="joule-msg user">
+          <div class="joule-avatar joule-av-user">ME</div>
+          <div class="joule-bubble user">
+            Which players have contracts expiring before end of 2026 and what is their current market value?
+          </div>
+        </div>
+
+        <!-- Joule response 1 -->
+        <div class="joule-msg">
+          <div class="joule-avatar joule-av-ai">J</div>
+          <div class="joule-bubble assistant">
+            <div style="font-weight:700;color:#1a3461;margin-bottom:8px;">Found 7 players with contracts expiring by end of 2026</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="border-bottom:2px solid #e5e5e5;">
+                  <th style="text-align:left;padding:4px 6px;color:#6a6d70;font-weight:600;">Player</th>
+                  <th style="text-align:left;padding:4px 6px;color:#6a6d70;font-weight:600;">Expires</th>
+                  <th style="text-align:right;padding:4px 6px;color:#6a6d70;font-weight:600;">Market Value</th>
+                  <th style="text-align:center;padding:4px 6px;color:#6a6d70;font-weight:600;">Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Tim Müller</td><td style="padding:4px 6px;">19.01.2026</td><td style="padding:4px 6px;text-align:right;">€3.2M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-red">High</span></td></tr>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Noah Carter</td><td style="padding:4px 6px;">01.02.2026</td><td style="padding:4px 6px;text-align:right;">€8.5M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-red">High</span></td></tr>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Jonas Omlin</td><td style="padding:4px 6px;">30.06.2026</td><td style="padding:4px 6px;text-align:right;">€6.1M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-red">High</span></td></tr>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Jesper Schlich</td><td style="padding:4px 6px;">30.06.2026</td><td style="padding:4px 6px;text-align:right;">€4.8M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-purple">Medium</span></td></tr>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Akeem Gonzales</td><td style="padding:4px 6px;">30.06.2026</td><td style="padding:4px 6px;text-align:right;">€12.4M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-red">High</span></td></tr>
+                <tr style="border-bottom:1px solid #f0f0f0;"><td style="padding:4px 6px;">Mateo Alvarez</td><td style="padding:4px 6px;">26.08.2026</td><td style="padding:4px 6px;text-align:right;">€9.7M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-purple">Medium</span></td></tr>
+                <tr><td style="padding:4px 6px;">Naba Mensah</td><td style="padding:4px 6px;">31.08.2026</td><td style="padding:4px 6px;text-align:right;">€5.3M</td><td style="padding:4px 6px;text-align:center;"><span class="joule-pill joule-pill-purple">Medium</span></td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:10px;padding:8px 10px;background:#fef9e7;border-radius:6px;border-left:3px solid #e9730c;font-size:11px;color:#32363a;">
+              <strong>Recommendation:</strong> Tim Müller and Noah Carter require immediate renewal discussions given their contract expiry in January/February 2026. Total market value at risk: <strong>€50.0M</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- User question 2 -->
+        <div class="joule-msg user">
+          <div class="joule-avatar joule-av-user">ME</div>
+          <div class="joule-bubble user">
+            Analyze Michael Hamilton's performance diagnostics and flag any areas of concern.
+          </div>
+        </div>
+
+        <!-- Joule response 2 -->
+        <div class="joule-msg">
+          <div class="joule-avatar joule-av-ai">J</div>
+          <div class="joule-bubble assistant">
+            <div style="font-weight:700;color:#1a3461;margin-bottom:8px;">Michael Hamilton — Diagnostic Analysis</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <div style="background:#e8f5e9;border-radius:6px;padding:8px 10px;">
+                <div style="font-size:10px;font-weight:700;color:#107e3e;margin-bottom:4px;">STRENGTHS</div>
+                <div style="font-size:11px;color:#32363a;">• 5m Sprint — Percentile 92</div>
+                <div style="font-size:11px;color:#32363a;">• 10m Sprint — Percentile 83</div>
+                <div style="font-size:11px;color:#32363a;">• Counter Movement Jump — 92nd</div>
+                <div style="font-size:11px;color:#32363a;">• Cognitive Overview — 92/100</div>
+                <div style="font-size:11px;color:#32363a;">• Drop Jump — Percentile 83</div>
+              </div>
+              <div style="background:#fdeaea;border-radius:6px;padding:8px 10px;">
+                <div style="font-size:10px;font-weight:700;color:#bb0000;margin-bottom:4px;">CONCERNS</div>
+                <div style="font-size:11px;color:#32363a;">• Max Velocity Endurance — Percentile 8</div>
+                <div style="font-size:11px;color:#32363a;">• Aerobic Threshold — Percentile 25</div>
+                <div style="font-size:11px;color:#32363a;">• Squat Jump — Percentile 33</div>
+                <div style="font-size:11px;color:#32363a;">• Biological maturation at 82% adult height</div>
+              </div>
+            </div>
+            <div style="padding:8px 10px;background:#f0f4fb;border-radius:6px;font-size:11px;color:#32363a;">
+              <strong>Joule Assessment:</strong> Hamilton shows excellent explosive speed and cognitive abilities but has a significant endurance deficit. With current aerobic capacity in the 25th percentile, high-intensity match scenarios over 70+ minutes may expose physical limitations. Recommend a targeted aerobic development program for the next 8–12 weeks.
+            </div>
+          </div>
+        </div>
+
+        <!-- User question 3 -->
+        <div class="joule-msg user">
+          <div class="joule-avatar joule-av-user">ME</div>
+          <div class="joule-bubble user">
+            Which scouting shortlist players would be the best acquisition targets within a €25M budget?
+          </div>
+        </div>
+
+        <!-- Joule response 3 (typing) -->
+        <div class="joule-msg" id="jouleTypingMsg">
+          <div class="joule-avatar joule-av-ai">J</div>
+          <div class="joule-bubble assistant">
+            <div class="joule-typing"><div class="joule-dot"></div><div class="joule-dot"></div><div class="joule-dot"></div></div>
+            <div style="font-size:11px;color:#6a6d70;margin-top:4px;">Analyzing scouting data, market values, and performance metrics…</div>
+          </div>
+        </div>
+
+        <!-- Joule response 3 final -->
+        <div class="joule-msg" id="jouleResponse3" style="display:none;">
+          <div class="joule-avatar joule-av-ai">J</div>
+          <div class="joule-bubble assistant">
+            <div style="font-weight:700;color:#1a3461;margin-bottom:8px;">Best Acquisition Targets within €25M Budget</div>
+            <div style="margin-bottom:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#f8f9fa;border-radius:6px;margin-bottom:5px;">
+                <div><div style="font-size:12px;font-weight:600;color:#1a3461;">Said El Mala — 1. FC Köln</div><div style="font-size:10px;color:#6a6d70;">Forward · Age 20 · 3 scouting reports</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#107e3e;">€15.3M</div><div><span class="joule-pill joule-pill-purple">Follow Player</span></div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#f8f9fa;border-radius:6px;margin-bottom:5px;">
+                <div><div style="font-size:12px;font-weight:600;color:#1a3461;">Assan Ouédraogo — RB Leipzig</div><div style="font-size:10px;color:#6a6d70;">Midfield · Age 20 · Extraordinary Player</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#107e3e;">€21.3M</div><div><span class="joule-pill joule-pill-green">Extraordinary</span></div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#f8f9fa;border-radius:6px;margin-bottom:5px;">
+                <div><div style="font-size:12px;font-weight:600;color:#1a3461;">Rocco Reitz — RB Leipzig</div><div style="font-size:10px;color:#6a6d70;">Midfield · Age 24 · 3 scouting reports</div></div>
+                <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#107e3e;">€16.6M</div><div><span class="joule-pill joule-pill-purple">Follow Player</span></div></div>
+              </div>
+            </div>
+            <div style="padding:8px 10px;background:#f0f4fb;border-radius:6px;font-size:11px;color:#32363a;">
+              <strong>Top Pick:</strong> Assan Ouédraogo is rated Extraordinary with strong midfielder metrics and growth potential. Within budget and fills the squad's midfield gap. Combined acquisition of El Mala + Reitz is also possible within budget for squad depth.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- INPUT -->
+      <div class="joule-input-wrap">
+        <input type="text" class="joule-input" id="jouleInput" placeholder="Ask Joule anything about your squad, contracts, scouting, or performance…" onkeydown="if(event.key==='Enter')jouleSend()"/>
+        <button class="joule-send" onclick="jouleSend()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="joule-sidebar">
+
+      <!-- Quick Actions -->
+      <div class="joule-insight-card">
+        <div class="joule-insight-title"><span></span>Quick Actions</div>
+        <button class="joule-action-btn" onclick="jouleAddPrompt('Draft a renewal proposal for Akeem Gonzales')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Draft contract renewal
+        </button>
+        <button class="joule-action-btn" onclick="jouleAddPrompt('Generate a weekly training summary report')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          Generate training report
+        </button>
+        <button class="joule-action-btn" onclick="jouleAddPrompt('Compare our squad strengths versus top 3 Bundesliga teams')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Squad comparison
+        </button>
+        <button class="joule-action-btn" onclick="jouleAddPrompt('Identify players at injury risk based on training load')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Injury risk assessment
+        </button>
+        <button class="joule-action-btn" onclick="jouleAddPrompt('What is the total squad investment vs performance ROI?')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          Financial ROI
+        </button>
+      </div>
+
+      <!-- AI Alerts -->
+      <div class="joule-insight-card">
+        <div class="joule-insight-title"><span></span>AI Alerts</div>
+        <div class="joule-insight-row">
+          <span style="font-size:12px;">Tim Müller contract</span>
+          <span class="joule-pill joule-pill-red">49 days left</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:12px;">Noah Carter contract</span>
+          <span class="joule-pill joule-pill-red">63 days left</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:12px;">Injury backlog</span>
+          <span class="joule-pill joule-pill-purple">12 active</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:12px;">Scouting gap: GK</span>
+          <span class="joule-pill joule-pill-blue">Action needed</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:12px;">Johan Manzambi bid</span>
+          <span class="joule-pill joule-pill-green">Ready to sign</span>
+        </div>
+      </div>
+
+      <!-- Data Sources -->
+      <div class="joule-insight-card">
+        <div class="joule-insight-title"><span></span>Connected Data Sources</div>
+        <div class="joule-insight-row">
+          <span style="font-size:11px;color:#32363a;">Sports One</span>
+          <span class="joule-pill joule-pill-green">Live</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:11px;color:#32363a;">SAP Analytics Cloud</span>
+          <span class="joule-pill joule-pill-green">Live</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:11px;color:#32363a;">Medical Module</span>
+          <span class="joule-pill joule-pill-green">Live</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:11px;color:#32363a;">Scouting Database</span>
+          <span class="joule-pill joule-pill-green">Live</span>
+        </div>
+        <div class="joule-insight-row">
+          <span style="font-size:11px;color:#32363a;">IMPECT Stats API</span>
+          <span class="joule-pill joule-pill-blue">Synced</span>
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:#6a6d70;">Last sync: Today 09:14 AM</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ SCRIPTS -->
+<script>
+// ===== NAVIGATION =====
+const pageConfigs = {
+  'home': { title: 'Sports', subtitle: 'Season 25/26' },
+  'management': { title: 'Management Dashboard Sports', subtitle: 'Team Overview SAP United' },
+  'player-profile': { title: 'Digital Player Profile — Michael Hamilton Season 25/26', subtitle: 'Current Month' },
+  'player-diagnostics': { title: 'Player Diagnostic Scorecard — Michael Hamilton Season 25/26', subtitle: '' },
+  'scouting-league': { title: 'Scouting League Coverage — Germany, Bundesliga', subtitle: '' },
+  'scouting-shortlist': { title: 'Scouting Shortlist — Player Scouting Shortlist', subtitle: '' },
+  'contract-payments': { title: 'Contract Payments — Christian Jaeger', subtitle: 'Season 26/27' },
+  'joule': { title: 'Joule AI Copilot', subtitle: 'Sports Intelligence' },
+  'training': { title: 'Training Overview', subtitle: 'Season 25/26 — CW 47' }
+};
+
+const chartsInit = {};
+
+function navigate(pageId, title, subtitle) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + pageId);
+  if (!target) return;
+  target.classList.add('active');
+
+  const cfg = pageConfigs[pageId] || {};
+  document.getElementById('pageTitle').textContent = title || cfg.title || pageId;
+  document.getElementById('pageSubtitle').textContent = subtitle !== undefined ? subtitle : (cfg.subtitle || '');
+
+  window.scrollTo(0,0);
+  setTimeout(() => { if (!chartsInit[pageId]) { initCharts(pageId); chartsInit[pageId] = true; }}, 60);
+  if (pageId === 'joule') initJoulePage();
+}
+
+// Init on load
+setTimeout(() => { initCharts('home'); chartsInit['home'] = true; }, 100);
+
+// ===== CHART INIT =====
+function initCharts(pageId) {
+  if (pageId === 'management') initManagementCharts();
+  if (pageId === 'player-profile') initPlayerProfileCharts();
+  if (pageId === 'player-diagnostics') initDiagnosticsCharts();
+  if (pageId === 'scouting-league') initScoutingLeagueCharts();
+  if (pageId === 'scouting-shortlist') initShortlistCharts();
+  if (pageId === 'training') initTrainingCharts();
+}
+
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+  scales: {}
+};
+
+function mkHBar(id, labels, data, colors) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: colors || '#0a6ed1', borderRadius: 2 }] },
+    options: {
+      ...chartDefaults,
+      indexAxis: 'y',
+      scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+    }
+  });
+}
+
+function initManagementCharts() {
+  // Injury chart
+  const injCtx = document.getElementById('injuryChart');
+  if (injCtx) {
+    new Chart(injCtx, {
+      type: 'bar',
+      data: {
+        labels: ['9','10','11','12'],
+        datasets: [
+          { label: 'Injuries', data: [5, 4, 3, 3], backgroundColor: '#0a6ed1', borderRadius: 2 },
+          { label: 'Absence', data: [106, 91, 55, 77], backgroundColor: '#74b3f0', borderRadius: 2, yAxisID: 'y2' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+          y: { grid: { display: false }, ticks: { font: { size: 9 } } },
+          y2: { position: 'right', grid: { display: false }, ticks: { font: { size: 9 } } }
+        }
+      }
+    });
+  }
+
+  // Training participation donut
+  const tpCtx = document.getElementById('trainingParticipation');
+  if (tpCtx) {
+    new Chart(tpCtx, {
+      type: 'doughnut',
+      data: { datasets: [{ data: [82, 18], backgroundColor: ['#0a6ed1','#e5e5e5'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '70%' }
+    });
+  }
+
+  // Training intensity donut
+  const tiCtx = document.getElementById('trainingIntensity');
+  if (tiCtx) {
+    new Chart(tiCtx, {
+      type: 'doughnut',
+      data: { datasets: [{ data: [65, 35], backgroundColor: ['#1a3461','#e5e5e5'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '70%' }
+    });
+  }
+
+  // Training objectives donut
+  const toCtx = document.getElementById('trainingObjectives');
+  if (toCtx) {
+    new Chart(toCtx, {
+      type: 'doughnut',
+      data: { datasets: [{ data: [38, 32, 20, 10], backgroundColor: ['#1a3461','#0a6ed1','#74b3f0','#c8d8ef'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '60%' }
+    });
+  }
+
+  // Salary scatter (approximated as bar)
+  const ssCtx = document.getElementById('salaryScatter');
+  if (ssCtx) {
+    new Chart(ssCtx, {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          data: [
+            {x:1800,y:800},{x:2200,y:1200},{x:1600,y:600},{x:2600,y:1800},{x:1400,y:500},
+            {x:2000,y:1000},{x:2800,y:2200},{x:1200,y:400},{x:2400,y:1600},{x:900,y:200},
+            {x:1100,y:300},{x:3000,y:3500},{x:800,y:150},{x:2100,y:1100},{x:1700,y:700}
+          ],
+          backgroundColor: 'rgba(10,110,209,0.6)', pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { title: { display: true, text: 'Minutes', font: { size: 9 } }, ticks: { font: { size: 9 } } },
+          y: { title: { display: true, text: '€/Min', font: { size: 9 } }, ticks: { font: { size: 9 } } }
+        }
+      }
+    });
+  }
+}
+
+function initPlayerProfileCharts() {
+  const ppCtx = document.getElementById('ppObjectives');
+  if (ppCtx) {
+    new Chart(ppCtx, {
+      type: 'doughnut',
+      data: { datasets: [{ data: [58, 26, 7, 10], backgroundColor: ['#0a6ed1','#1a3461','#8338ec','#e5e5e5'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '60%' }
+    });
+  }
+}
+
+function initDiagnosticsCharts() {
+  const radarCtx = document.getElementById('diagnosticsRadar');
+  if (!radarCtx) return;
+  new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+      labels: ['10m Sprint','30m Sprint','Counter Mov. Jump','Drop Jump','Max Velocity\n(Endurance)','Speed Ind.\nAnaerobic','Speed Ind.\nAerobic','5m Sprint','Squat Jump'],
+      datasets: [
+        {
+          label: '1', data: [83, 92, 92, 83, 8, 75, 25, 92, 33],
+          borderColor: '#1a3461', backgroundColor: 'rgba(26,52,97,0.15)',
+          borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#1a3461'
+        },
+        {
+          label: '2', data: [78, 87, 85, 76, 15, 65, 32, 86, 42],
+          borderColor: '#74b3f0', backgroundColor: 'rgba(116,179,240,0.1)',
+          borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: '#74b3f0',
+          borderDash: [4, 2]
+        },
+        {
+          label: '3', data: [70, 82, 78, 70, 22, 58, 40, 80, 50],
+          borderColor: '#c8d8ef', backgroundColor: 'rgba(200,216,239,0.08)',
+          borderWidth: 1, pointRadius: 3, pointBackgroundColor: '#c8d8ef',
+          borderDash: [4, 4]
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { stepSize: 25, font: { size: 9 } },
+          pointLabels: { font: { size: 10 } },
+          grid: { color: '#d9d9d9' }
+        }
+      },
+      plugins: {
+        legend: { display: true, position: 'right', labels: { font: { size: 10 }, boxWidth: 20 } }
+      }
+    }
+  });
+}
+
+function initScoutingLeagueCharts() {
+  // Scouting Rate per Team
+  mkHBar('scoutingRateChart',
+    ['Bayern Munich','VfB Stuttgart','TSG Hoffenheim','Borussia Dortmund','SAP United','SC Freiburg','RB Leipzig','Eintracht Frankfurt','1. FC Köln','Werder Bremen','FC Augsburg','1. FC Union Berlin','Hamburger SV','1. FSV Mainz 05','FC Schalke 04','SC Paderborn 07','SV 07 Elversberg','Bor. Mönchengladbach'],
+    [65,55,50,48,42,40,38,35,30,28,25,22,18,15,12,10,8,5],
+    labels => labels.map((_,i) => i === 4 ? '#1a3461' : '#0a6ed1')
+  );
+
+  // Year of Birth
+  const yobCtx = document.getElementById('yearOfBirthChart');
+  if (yobCtx) {
+    const years = ['1988','1990','1992','1994','1996','1997','1998','1999','2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010'];
+    new Chart(yobCtx, {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [
+          { label: 'Scouted', data: [0,0,0,0,1,2,4,7,4,6,8,8,6,4,3,4,4,2,3], backgroundColor: '#1a3461', borderRadius: 1 },
+          { label: 'Not Scouted', data: [2,3,4,5,8,10,18,32,31,33,27,25,20,15,10,8,5,3,2], backgroundColor: '#74b3f0', borderRadius: 1 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { stacked: true, ticks: { font: { size: 9 } } }, y: { stacked: true, ticks: { font: { size: 9 } } } }
+      }
+    });
+  }
+
+  // Top 10 Goals
+  mkHBar('goalsChart',
+    ['Niclas Füllkrug','Alexandre Fournier','Michael Olise','Y. Ebnoutalib','E. Demirović','M. Gregoritsch','Phillip Tietz','Antonio Nusa','Harry Kane','Rômulo'],
+    [9,7,6,6,5,5,5,4,4,4],
+    ['#1a3461','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#74b3f0','#74b3f0','#74b3f0']
+  );
+
+  // Top 10 xG
+  mkHBar('xgChart',
+    ['Niclas Füllkrug','Alexandre Fournier','Harry Kane','M. Gregoritsch','Phillip Tietz','E. Demirović','Y. Ebnoutalib','Michael Olise','E. Banzuzi','Adam Hložek'],
+    [6.39,5.73,5.38,5.19,5.11,4.75,4.71,4.02,3.82,3.29]
+  );
+
+  // Top 10 Assists
+  mkHBar('assistsChart',
+    ['Marco Grüll','Antonio Nusa','Harry Kane','M. Gutiérrez','Sh. Becker','Fabian Rieder','Michael Olise','Anthony Caci','Joshua Kimmich','Derry Scherhant'],
+    [6,6,5,4,4,4,3,3,3,3]
+  );
+
+  // Top 10 Distance
+  mkHBar('distanceChart',
+    ['Joshua Kimmich','Joey Veerman','A. Pavlović','Miro Muheim','Grischa Prömel','Satoshi Tanaka','P. Okon-Engstler','Daniel Svensson','András Schäfer','Adli Aouchiche'],
+    [13826,13637,13577,13213,13157,13095,12873,12864,12844,12789]
+  );
+}
+
+// ===== TRAINING CHARTS =====
+function initTrainingCharts() {
+  // Load Chart: ATL / CTL line + session bar combo
+  const loadCtx = document.getElementById('trainingLoadChart');
+  if (loadCtx) {
+    const weeks = ['CW 36','CW 37','CW 38','CW 39','CW 40','CW 41','CW 42','CW 43','CW 44','CW 45','CW 46','CW 47'];
+    new Chart(loadCtx, {
+      data: {
+        labels: weeks,
+        datasets: [
+          { type:'bar', label:'Session Load (AU)', data:[420,510,580,490,620,540,600,570,490,650,580,610],
+            backgroundColor:'rgba(0,112,242,.15)', borderRadius:3, yAxisID:'y2', order:2 },
+          { type:'line', label:'ATL', data:[38,42,48,45,52,49,54,52,47,56,53,57],
+            borderColor:'#0070f2', backgroundColor:'transparent', borderWidth:2.5,
+            pointRadius:3, pointBackgroundColor:'#0070f2', tension:.4, yAxisID:'y', order:1 },
+          { type:'line', label:'CTL', data:[35,36,38,40,41,43,45,46,47,48,49,50],
+            borderColor:'#A100C2', backgroundColor:'transparent', borderWidth:2,
+            pointRadius:3, pointBackgroundColor:'#A100C2', tension:.4, borderDash:[5,3], yAxisID:'y', order:1 }
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{mode:'index',intersect:false} },
+        scales:{
+          y:{ position:'left', grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:9}}, title:{display:true,text:'Load Score',font:{size:9}} },
+          y2:{ position:'right', grid:{display:false}, ticks:{font:{size:9}}, title:{display:true,text:'Session AU',font:{size:9}} },
+          x:{ grid:{display:false}, ticks:{font:{size:9}} }
+        }
+      }
+    });
+  }
+
+  // Session Type Distribution donut
+  const stCtx = document.getElementById('sessionTypeChart');
+  if (stCtx) {
+    new Chart(stCtx, {
+      type:'doughnut',
+      data:{ datasets:[{ data:[38,32,20,10],
+        backgroundColor:['#0070f2','#8e24aa','#107e3e','#e9730c'], borderWidth:0 }] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false} }, cutout:'62%' }
+    });
+  }
+
+  // Intensity by day of week
+  const idCtx = document.getElementById('intensityByDayChart');
+  if (idCtx) {
+    new Chart(idCtx, {
+      type:'bar',
+      data:{
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat\n(Match)','Sun\n(Rec)'],
+        datasets:[{ data:[5.8,7.5,7.1,6.4,4.2,8.5,2.9],
+          backgroundColor:['#0070f2','#0070f2','#8e24aa','#0070f2','#107e3e','#bb0000','#e9730c'],
+          borderRadius:3 }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false} },
+        scales:{
+          x:{ grid:{display:false}, ticks:{font:{size:9}} },
+          y:{ min:0, max:10, grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:9}},
+            title:{display:true,text:'Avg RPE',font:{size:9}} }
+        }
+      }
+    });
+  }
+}
+
+// ===== TRAINING JOULE (compact panel) =====
+function tjPrompt(text) {
+  const inp = document.getElementById('tjInput');
+  if (inp) { inp.value = text; inp.focus(); }
+}
+
+function tjSend() {
+  const inp = document.getElementById('tjInput');
+  if (!inp || !inp.value.trim()) return;
+  const text = inp.value.trim();
+  inp.value = '';
+  const msgs = document.getElementById('tjMsgs');
+  if (!msgs) return;
+
+  // User message
+  const uDiv = document.createElement('div');
+  uDiv.className = 'tj-msg tj-user';
+  uDiv.innerHTML = '<div class="tj-av tj-av-user">ME</div><div class="tj-bubble tj-user">' + escapeHtml(text) + '</div>';
+  msgs.appendChild(uDiv);
+
+  // Typing
+  const tDiv = document.createElement('div');
+  tDiv.className = 'tj-msg';
+  tDiv.innerHTML = '<div class="tj-av tj-av-ai">J</div><div class="tj-bubble tj-ai"><div class="tj-typing-row"><div class="tj-dot"></div><div class="tj-dot"></div><div class="tj-dot"></div></div></div>';
+  msgs.appendChild(tDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(function() {
+    msgs.removeChild(tDiv);
+    const rDiv = document.createElement('div');
+    rDiv.className = 'tj-msg';
+    rDiv.innerHTML = '<div class="tj-av tj-av-ai">J</div><div class="tj-bubble tj-ai">' + getTjResponse(text) + '</div>';
+    msgs.appendChild(rDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1600);
+}
+
+function getTjResponse(q) {
+  const ql = q.toLowerCase();
+  if (ql.includes('overtrain') || ql.includes('risk')) {
+    return '<strong style="color:#1d2d3e;">Load Risk — Full Squad</strong><br><br>3 players currently above 1.3 ATL:CTL threshold. Recommend reducing intensity sessions on Thursday for Gonzales and Steinhaus. Squad-wide fatigue index: <span class="tj-pill tj-pill-orange">Moderate (62/100)</span>';
+  }
+  if (ql.includes('attendance') || ql.includes('low')) {
+    return '<strong style="color:#1d2d3e;">Low Attendance Players</strong><br><br>• <strong>Leon Hartmann</strong> — 0% (injured, medial tendon) <span class="tj-pill tj-pill-red">Out</span><br>• <strong>Felix Nyarko</strong> — 20% (ankle) <span class="tj-pill tj-pill-red">Rehab</span><br>• <strong>Akeem Gonzales</strong> — 60% (precautionary) <span class="tj-pill tj-pill-orange">Limited</span>';
+  }
+  if (ql.includes('next week') || ql.includes('plan') || ql.includes('recommend')) {
+    return '<strong style="color:#1d2d3e;">CW 48 Recommended Plan</strong><br><br><span class="tj-pill tj-pill-blue">Mon</span> Recovery swim (40 min)<br><span class="tj-pill tj-pill-purple">Tue</span> Tactical block — pressing (90 min)<br><span class="tj-pill tj-pill-blue">Wed</span> Athletic — speed work (75 min)<br><span class="tj-pill tj-pill-green">Thu</span> Technical — set pieces (80 min)<br><span class="tj-pill tj-pill-green">Fri</span> Pre-match activation (40 min)';
+  }
+  if (ql.includes('injur') || ql.includes('prevention')) {
+    return '<strong style="color:#1d2d3e;">Injury Prevention Flags</strong><br><br>Based on hamstring load history, <strong>Naba Mensah</strong> and <strong>Jesper Schlich</strong> should not exceed 85% sprint intensity this week. Recommend 10-min pre-training activation protocol for all defenders.';
+  }
+  return 'Based on current training data, I can see the squad completed <strong>' + (Math.floor(Math.random()*3)+5) + ' sessions this week</strong> with an average RPE of 6.8. Would you like a detailed breakdown by player or session type?';
+}
+
+// ===== JOULE INTERACTIONS =====
+function jouleAddPrompt(text) {
+  var input = document.getElementById('jouleInput');
+  if (input) { input.value = text; input.focus(); }
+}
+
+function jouleSend() {
+  var input = document.getElementById('jouleInput');
+  if (!input || !input.value.trim()) return;
+  var text = input.value.trim();
+  input.value = '';
+  var msgs = document.getElementById('jouleMsgs');
+  if (!msgs) return;
+
+  // Add user message
+  var userDiv = document.createElement('div');
+  userDiv.className = 'joule-msg user';
+  userDiv.innerHTML = '<div class="joule-avatar joule-av-user">ME</div><div class="joule-bubble user">' + escapeHtml(text) + '</div>';
+  msgs.appendChild(userDiv);
+
+  // Add typing indicator
+  var typingDiv = document.createElement('div');
+  typingDiv.className = 'joule-msg';
+  typingDiv.innerHTML = '<div class="joule-avatar joule-av-ai">J</div><div class="joule-bubble assistant"><div class="joule-typing"><div class="joule-dot"></div><div class="joule-dot"></div><div class="joule-dot"></div></div><div style="font-size:11px;color:#6a6d70;margin-top:4px;">Joule is processing your request…</div></div>';
+  msgs.appendChild(typingDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // Simulate a response after a delay
+  setTimeout(function() {
+    msgs.removeChild(typingDiv);
+    var responseDiv = document.createElement('div');
+    responseDiv.className = 'joule-msg';
+    var reply = getJouleResponse(text);
+    responseDiv.innerHTML = '<div class="joule-avatar joule-av-ai">J</div><div class="joule-bubble assistant">' + reply + '</div>';
+    msgs.appendChild(responseDiv);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1800);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getJouleResponse(query) {
+  var q = query.toLowerCase();
+  if (q.indexOf('train') !== -1 && q.indexOf('report') !== -1) {
+    return '<div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Weekly Training Summary — Season 25/26</div><div style="font-size:12px;line-height:1.6;">This week SAP United completed <strong>7 training units</strong> across 3 disciplines. Participation rate stood at <strong>82%</strong> with 2 absences due to ongoing medical treatment. Total training load: <strong>36.4 hours</strong>. Tactical focus was transition play and set pieces. <span class="joule-pill joule-pill-green" style="margin-left:4px;">Report generated</span></div>';
+  } else if (q.indexOf('contract') !== -1 && q.indexOf('renew') !== -1) {
+    return '<div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Contract Renewal Proposal — Akeem Gonzales</div><div style="font-size:12px;line-height:1.6;">Based on current market data (€12.4M value, top-3 goals scorer, 2.5k+ minutes), a proposed base salary of <strong>€2.2M/year</strong> with performance bonuses totalling up to €400K is recommended. Contract duration: 3 years (through June 2029). <span class="joule-pill joule-pill-purple" style="margin-left:4px;">Draft ready</span></div>';
+  } else if (q.indexOf('squad') !== -1 && q.indexOf('comparison') !== -1) {
+    return '<div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Squad Strength vs. Bundesliga Top 3</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:6px;font-size:11px;text-align:center;"><div style="background:#f8f9fa;padding:6px;border-radius:4px;"><div style="font-weight:600;">Category</div></div><div style="background:#e8f1fb;padding:6px;border-radius:4px;"><div style="font-weight:600;color:#0a6ed1;">SAP Utd</div></div><div style="background:#f8f9fa;padding:6px;border-radius:4px;"><div style="font-weight:600;">Bayern</div></div><div style="background:#f8f9fa;padding:6px;border-radius:4px;"><div style="font-weight:600;">Dortmund</div></div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">Avg Age</div><div style="background:#e8f1fb;padding:6px;border-radius:4px;">25.1</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">26.4</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">24.8</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">Market Val</div><div style="background:#e8f1fb;padding:6px;border-radius:4px;">€683M</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">€1.2B</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">€890M</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">Goals/Match</div><div style="background:#e8f1fb;padding:6px;border-radius:4px;">1.4</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">2.8</div><div style="background:#f8f9fa;padding:6px;border-radius:4px;">2.3</div></div>';
+  } else if (q.indexOf('injur') !== -1 && q.indexOf('risk') !== -1) {
+    return '<div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Injury Risk Assessment — Current Squad</div><div style="font-size:12px;line-height:1.6;">Based on training load data and medical history, <strong>3 players</strong> are flagged as elevated injury risk: <span style="color:#bb0000;font-weight:600;">Felix Nyarko</span> (ankle — 42 absence days), <span style="color:#bb0000;font-weight:600;">Noah Carter</span> (syndesmosis — 57 days), and <span style="color:#e9730c;font-weight:600;">Naba Mensah</span> (hamstring — monitor). Recommend reduced training load for all three this week.</div>';
+  } else if (q.indexOf('financ') !== -1 || q.indexOf('roi') !== -1 || q.indexOf('salary') !== -1) {
+    return '<div style="font-weight:700;color:#1a3461;margin-bottom:6px;">Squad Investment vs. Performance ROI</div><div style="font-size:12px;line-height:1.6;">Total annual salary expenditure: <strong>€100.2M</strong>. Best value players by €/minute: Beierloerzer (€272/min), Becker (€679/min). Underperforming by salary: Steinhausen (€6,810/min — 6 goals). Current league position 6th suggests a mid-table efficiency ratio. <span class="joule-pill joule-pill-blue" style="margin-left:4px;">Analysis complete</span></div>';
+  } else {
+    return '<div style="font-size:13px;line-height:1.6;">I found relevant data across your sports management modules. Based on your query about <em>"' + escapeHtml(query) + '"</em>, I can pull detailed reports from SAP Sports One, medical records, scouting database, or financial modules. <strong>Would you like me to generate a full report or refine this search?</strong></div>';
+  }
+}
+
+function initJoulePage() {
+  // Show the third response after a short delay
+  setTimeout(function() {
+    var typingMsg = document.getElementById('jouleTypingMsg');
+    var response3 = document.getElementById('jouleResponse3');
+    if (typingMsg) typingMsg.style.display = 'none';
+    if (response3) { response3.style.display = 'flex'; }
+    var msgs = document.getElementById('jouleMsgs');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  }, 2200);
+}
+
+function initShortlistCharts() {
+  // Minutes Played
+  mkHBar('shortlistMinsChart',
+    ['Luka Vuško…','Yan Dioman…','Johan Man…','Noah Atubolu','Can Uzun','Said El Mala','Finn Jeltsch','Lennart Karl','Karim Couli…','Dennis Sei…','Assan Ouéd…','Almugera K…'],
+    [1045,931,803,630,589,577,565,490,451,450,418,265],
+    ['#1a3461','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#0a6ed1','#74b3f0','#74b3f0']
+  );
+
+  // Goals Scored
+  mkHBar('shortlistGoalsChart',
+    ['Yan Diomande','Johan Manzambi','Said El Mala','Samuel Mban…','Lennart Karl','Can Uzun','Ragnar Ache','Jakub Kamiński','Aaron Zehnter','Serge Gnabry'],
+    [4,4,3,3,2,2,1,1,1,1]
+  );
+
+  // Assists
+  mkHBar('shortlistAssistsChart',
+    ['Yan Diomande','Johan Manzambi','Lennart Karl','Said El Mala','Jakub Kamiński','Wisdom Mike','Luka Vušković','Can Uzun'],
+    [4,3,2,1,1,1,1,1]
+  );
+
+  // Cards (yellow/red stacked)
+  const cardsCtx = document.getElementById('shortlistCardsChart');
+  if (cardsCtx) {
+    new Chart(cardsCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Rocco Reitz','Nnamdi Collins','Yan Diomande','Johan Manzambi','Wisdom Mike','A. Kabar','L. Vušković','Can Uzun'],
+        datasets: [
+          { label: 'Yellow', data: [2,2,1,1,1,1,1,1], backgroundColor: '#e9730c', borderRadius: 2 },
+          { label: 'Red', data: [2,2,0,0,0,0,0,0], backgroundColor: '#bb0000', borderRadius: 2 }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        indexAxis: 'y',
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } },
+          y: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } }
+        },
+        plugins: {
+          legend: { display: true, position: 'top', labels: { font: { size: 9 }, boxWidth: 10 } }
+        }
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>
